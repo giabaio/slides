@@ -310,9 +310,18 @@ section.divider-bg li {
   border-color: $link-color;
 }
 
+/* Links: darker gold on the light slides to improve accessibility */
 .reveal a {
-  color: #C6AA51; // #6e5400;
+  color: #87712C;
   letter-spacing: -0.025em;
+}
+
+/* ...but keep the lighter gold where the background is dark purple */
+.reveal .footer a,
+.reveal #title-slide a,
+.reveal section.has-dark-background a,
+.reveal .divider-bg a {
+  color: #C6AA51;
 }
 
 .reveal a:hover {
