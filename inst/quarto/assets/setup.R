@@ -125,10 +125,28 @@ knitr::opts_chunk$set(
 )
 
 # Additional graphical instructions to add to the normal ./assets/setup.R *only* if the style chosen in ucl-revealjs
-# NB: 'format' can be a string or a nested list (if format options are specified), so check both
-fmt=rmarkdown::metadata$format
-if (is.list(fmt)) fmt=names(fmt)
-if (any(fmt %in% c("ucl-revealjs","ucl-beamer"))) {
+# NB: In a Quarto project, rmarkdown::metadata only holds the YAML header of the qmd file, so
+#     'format' and 'img-bg' defined in _quarto.yml are missed. Thus, merge the two (the header
+#     comes first, so its values take precedence over those in _quarto.yml)
+find_quarto_yml=function(dir=getwd()) {
+  repeat {
+    f=file.path(dir,"_quarto.yml")
+    if (file.exists(f)) return(f)
+    up=dirname(dir)
+    if (up==dir) return(NULL)
+    dir=up
+  }
+}
+meta=rmarkdown::metadata
+qy=find_quarto_yml()
+if (!is.null(qy)) meta=c(meta,yaml::read_yaml(qy))
+# NB: 'format' can be a string or a nested list (if format options are specified), so flatten it
+#     and check the format name (eg 'ucl-revealjs') or the theme (eg 'assets/ucl-new/theme.scss')
+fmt=unlist(meta[names(meta)=="format"])
+is_ucl=any(grepl("^ucl-(revealjs|beamer)$",fmt)) ||
+  any(grepl("ucl-(revealjs|beamer)",names(fmt))) ||
+  any(grepl("ucl",fmt[grepl("theme",names(fmt))]))
+if (is_ucl) {
   
   # The palette.* theme elements only exist from ggplot2 4.0.0
   if (utils::packageVersion("ggplot2")<"4.0.0") {
@@ -137,7 +155,7 @@ if (any(fmt %in% c("ucl-revealjs","ucl-beamer"))) {
 
   # Make the UCL ggplot theme the default for every plot
   # NB: isFALSE means a missing 'img-bg' in the YAML defaults to ignore_panel=TRUE (rather than crashing)
-  theme_set(theme_ucl(ignore_panel=!isFALSE(rmarkdown::metadata$`img-bg`)))
+  theme_set(theme_ucl(ignore_panel=!isFALSE(meta$`img-bg`)))
   
   # Ordered factors: not covered by the theme palettes (as far as I know), so use the (undocumented) options
   options(
