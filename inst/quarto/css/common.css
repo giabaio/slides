@@ -303,19 +303,33 @@ section.has-dark-background a, section.has-dark-background a:hover {
   color: blue;
 }
 
-/* The code below can be used to increase the font-size for the R chunks --
-   just need to un-comment the line with font-size.
+/* Code chunk settings, defined as CSS variables. These are the defaults, which can be changed
+   - per deck, in the yml (see title-slide.html), e.g.
+       chunks:
+          source-size: "1.2em"
+          output-size: ".6em"
+          max-height: "none"
+   - on a single slide, e.g. ## Title {style="--chunk-output-size: .6em"}
 */
+:root {
+  /* Font size of the R chunks */
+  --chunk-source-size: 1.40em;
+  /* Font size of the output of R chunks */
+  --chunk-output-size: .75em;
+  /* Height cap of the code blocks (see below) */
+  --chunk-max-height: 85vh;
+}
+
 .reveal div.sourceCode {
   margin: 0;
   overflow: auto;
   border-color: $link-color;
-  font-size: 1.40em;
+  font-size: var(--chunk-source-size);
 }
 
 /* This controls the font size of the output of R chunks */
 .reveal pre:not(.sourceCode) {
-  font-size: .75em;
+  font-size: var(--chunk-output-size);
 }
 
 /* The code blocks have a fixed height by default, set by a 500px `max-height`
@@ -324,10 +338,10 @@ section.has-dark-background a, section.has-dark-background a:hover {
    This changes the default setting for the height of the code chunks and
    scales with the slide viewport, so it stays consistent across screen sizes.
    Can use 90vh if want to push further, but leave some room for the slide title.
-   Can also do `none !important` to remove the cap entirely.
+   Can also use `none` to remove the cap entirely (set via --chunk-max-height above).
 */
 .reveal pre code {
-  max-height: 85vh !important;
+  max-height: var(--chunk-max-height) !important;
 }
 
 /* This ensures that the footer stays in position, even when slides are accidentally too large */

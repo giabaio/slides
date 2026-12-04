@@ -44,4 +44,16 @@ $if(conference.name)$
   $endif$
 $endif$
 
+<!-- Takes values for the formatting of the chunk and R output from the main yml -->
+$if(chunks)$
+<style>:root {
+$if(chunks.source-size)$  --chunk-source-size: $chunks.source-size$;
+$endif$
+$if(chunks.output-size)$  --chunk-output-size: $chunks.output-size$;
+$endif$
+$if(chunks.max-height)$  --chunk-max-height: $chunks.max-height$;
+$endif$
+}</style>
+$endif$
+
 </section>

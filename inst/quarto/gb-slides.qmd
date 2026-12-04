@@ -26,6 +26,10 @@ slidesurl:
    size: "0.75em"
 decktape: 
    footer-size: "0.6em"
+chunks:
+   source-size: "1.2em"
+   output-size: ".6em"
+   max-height: "none"
 math-numbers-font: false
 thank-you: 
    show: true
