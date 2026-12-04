@@ -4,9 +4,11 @@
 \name{slides-package}
 \alias{slides}
 \alias{slides-package}
-\title{slides: Creates a set of templates for 'quarto' and 'xaringan' slides}
+\title{slides: Creates a set of templates for 'quarto' slides}
 \description{
-The package creates a set of templates for 'quarto' and 'xaringan' slides to be used for academic presentations.
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
+The package creates a set of templates for 'quarto' (revealjs and beamer) slides to be used for academic presentations.
 }
 \author{
 \strong{Maintainer}: Gianluca Baio \email{g.baio@ucl.ac.uk} (\href{https://orcid.org/0000-0003-4314-2570}{ORCID})

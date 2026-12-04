@@ -11,7 +11,10 @@ revealjs2pdf(
   pause = "3000",
   fragment = TRUE,
   range,
-  compression = "ebook"
+  compression = "ebook",
+  dpi = NULL,
+  images = "lossless",
+  qfactor = NULL
 )
 }
 \arguments{
@@ -30,18 +33,33 @@ to TRUE (in which case there's a single slide per animation)}
 
 \item{range}{The range of pages to be printed (e.g. "1-3,5-8")}
 
-\item{compression}{The compression level for the resulting pdf file. Default
-to "ebook" and other options are "screen" (smallest file/worst resolution),
-"printer" (bigger than "ebook", but larger), "prepress" (best resolution but
-larger file). This parameter is passed to ps2pdf}
+\item{compression}{The Ghostscript preset, from lowest to highest
+resolution: "screen" (72 dpi), "ebook" (150 dpi, the default), "printer"
+(300 dpi), "prepress" (300 dpi, preserves color profiles) or "default".
+With "none", the pdf produced by `decktape` is kept as is (no compression)}
+
+\item{dpi}{The image resolution cap in dpi, overriding the one implied by
+`compression` (e.g. 200). Default to NULL (use the preset's)}
+
+\item{images}{The image encoding: "lossless" (the default: sharpest
+figures, larger files), "jpeg" (much smaller files, some blur on thin lines
+and small text) or "auto" (Ghostscript decides per image, as in previous
+versions of this function)}
+
+\item{qfactor}{The JPEG quality factor, only used with `images="jpeg"`:
+lower is better quality/larger file (e.g. 0.15 very good, 0.4 good, 0.76
+small). Default to NULL (Ghostscript's for the preset)}
 }
 \description{
-Prints the revealjs slides to pdf using `decktape` and `ps2pdf` for file
-compression (both of which must be installed on the machine)
+Prints the revealjs slides to pdf using `decktape` and (optionally)
+compresses the resulting file with Ghostscript (both `decktape` and `gs`
+must be installed on the machine). This mirrors the standalone
+`revealjs2pdf` bash script
 }
 \examples{
 \dontrun{
 revealjs2pdf("index.html","slides.pdf")
+revealjs2pdf("index.html","slides.pdf",images="jpeg",dpi=200,qfactor=0.2)
 }
 
 }

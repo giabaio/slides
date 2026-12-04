@@ -60,7 +60,7 @@ slides-url: |
 ```{r}
 #| label: setup
 #| echo: false
-# Loads 'tidyverse' & 'slides'
+# Loads 'tidyverse' (optional: 'assets/setup.R' loads 'ggplot2' itself) & 'slides'
 library(tidyverse, quietly=TRUE)
 library(slides)
 
@@ -474,7 +474,7 @@ ggplot(palmerpenguins::penguins,
            color = species)) + 
   geom_point() +
   theme_minimal() +
-  colorblindr::scale_color_OkabeIto()
+  scale_colour_manual(values=unname(palette.colors(palette="Okabe-Ito"))[-1])
 ```
 
 ## LaTeX Equations
@@ -802,13 +802,7 @@ Learn more: [Slide Transitions](https://quarto.org/docs/presentations/revealjs/a
 library(ggplot2)
 ggplot(mtcars, aes(hp, mpg, color = am)) +
   geom_point() +  
-  geom_smooth(formula = y ~ x, method = "loess",
-              colour = samplespace::sample_space_colours$pale_green,
-              fill = samplespace::sample_space_colours$pale_green) +
-  samplespace::theme_sample_space(background = FALSE) +
-  samplespace::scale_colour_sample_space("neg_to_pos", 
-                                         reverse = TRUE, 
-                                         continuous = TRUE)
+  geom_smooth(formula = y ~ x, method = "loess")
 ```
 
 ### Data 

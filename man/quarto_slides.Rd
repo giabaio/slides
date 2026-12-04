@@ -2,7 +2,7 @@
 % Please edit documentation in R/functions.R
 \name{quarto_slides}
 \alias{quarto_slides}
-\title{Create Quarto slides using a `gb` predefined template}
+\title{Create Quarto slides using a predefined template}
 \usage{
 quarto_slides(
   file_name,
@@ -35,8 +35,8 @@ when creating a single folder with several lecture slides and thus only the
 existing version of 'assets' may need to be kept in}
 }
 \description{
-Create Quarto slides using a `gb` (similar to the
-`xaringan` one). This function is based heavily on Cara Thompson's
+Create Quarto slides from the template included in the package (themes
+`ucl`, `gb` and `bmhe`). This function is based heavily on Cara Thompson's
 package `samplespace` developed specifically for UCL Stats Science
 }
 \examples{

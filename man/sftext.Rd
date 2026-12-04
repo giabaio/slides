@@ -8,9 +8,8 @@
 sftext(x)
 }
 \arguments{
-\item{x}{The text of string to be inserted in the LaTeX equation. Can also
-use xaringan colors for equations, eg '.red[$$x^2$$]'. If a color is not
-named (but defined in the .css file), need to use the MathJax command
+\item{x}{The text of string to be inserted in the LaTeX equation. To colour
+an equation with a colour defined in the .css file, use the MathJax command
 \code{\\class}, eg \code{$\\class{color}{x^2}$}}
 }
 \description{

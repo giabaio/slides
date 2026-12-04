@@ -1,24 +1,29 @@
 Package: slides
 Type: Package
-Title: Creates a set of templates for 'quarto' and 'xaringan' slides 
-Version: 0.8.0
+Title: Creates a set of templates for 'quarto' slides
+Version: 0.9.0
 Authors@R: c(
     person("Gianluca", "Baio", role = c("aut", "cre"), email = "g.baio@ucl.ac.uk", comment = c(ORCID = "0000-0003-4314-2570")),
     person("Cara", "Thompson", role = "ctb")
     )
 Maintainer: Gianluca Baio <g.baio@ucl.ac.uk>
-Description: The package creates a set of templates for 'quarto' and 'xaringan' 
-    slides to be used for academic presentations. 
+Description: The package creates a set of templates for 'quarto' (revealjs and
+    beamer) slides to be used for academic presentations.
 License: GPL (>=3)
 Encoding: UTF-8
 Imports: 
-   dplyr,
-   ggplot2,
-   xaringan,
-   xaringanExtra,
-   RefManageR,
+   ggplot2 (>= 4.0.0),
+   scales,
    tikzDevice,
-   fontawesome,
+   magick,
+   knitr,
+   rmarkdown,
+   yaml,
    here,
-   htmltools
+   utils
+Suggests:
+   tidyverse,
+   palmerpenguins,
+   leaflet,
+   tinytable
 RoxygenNote: 7.3.3

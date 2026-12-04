@@ -1,12 +1,9 @@
-# `slides` - an `R` package to create `quarto` and `xaringan` slides templates <img src="man/figures/logo.png" align="right" height="139" />
+# `slides` - an `R` package to create `quarto` slides templates <img src="man/figures/logo.png" align="right" height="139" />
 
-This package is written initially to create templated `xaringan` slides. 
-
-## `xaringan` slides
-The first type of presentation templates created is using [`xaringan`](https://github.com/yihui/xaringan). This works really well and is quite flexible. It allows `LaTeX`-like notation (eg for mathematics) but outputs the slides onto `html` using `remark.js`. When the `slides` package is installed, then in `Rstudio` the slides appear as one of the templates. Click on `File` -> `New File` -> `R Markdown` and then select `From Template`. From there use the `UCL Presentation` template. It is also possible to select the folder in which the template is saved and a suitable `Rproj` created. Then can edit the templated slides and produce the relevant `html` presentation. This can be simply uploaded on a website for presentation and dissemination.
+The package creates templated `quarto` slides, to be rendered to `html` (via `reveal.js`) or to `pdf` (via `beamer`, for the UCL theme only). The `xaringan` templates included in previous versions (up to 0.8.0) have been removed.
 
 ## `quarto`
-More recently and building on the work of Cara Thompson (for the package `samplespace`, which contains UCL Stats Science-themed slides), a new template based on `quarto` and `reveal.js`. This is a bit more modern and, to some extent, more powerful -- and it also uses the newest (2026) UCL official template, which is not implemented in `xaringan`. The general structure of the `quarto` templates is very similar to the `xaringan` one --- differences are really minor. The way in which the slides are created is one and is based on the `slides` function `quarto_slides`. This takes as inputs the name of the file and the folder into which the presentation is to be saved.
+Building on the work of Cara Thompson (for the package `samplespace`, which contains UCL Stats Science-themed slides), the template is based on `quarto` and `reveal.js` and it also uses the newest (2026) UCL official template. The way in which the slides are created is one and is based on the `slides` function `quarto_slides`. This takes as inputs the name of the file and the folder into which the presentation is to be saved.
 ```
 slides::quarto_slides(
    file_name="index",
@@ -108,8 +105,10 @@ For password protected sites can do
 decktape https://user:password@site.com --options
 ```
 
-The resulting `pdf` output is usually a large file, which can be compressed to a smaller one using
+The resulting `pdf` output is usually a large file, which can be compressed to a smaller one using Ghostscript. Both steps are done by the function `revealjs2pdf` (which mirrors the standalone `revealjs2pdf` bash script), e.g.
 ```
-ps2pdf -dQUIET -dPDFSETTINGS=/ebooks large-file.pdf smaller-file.pdf
+slides::revealjs2pdf("index.html","slides.pdf")                                   # 150 dpi, lossless images
+slides::revealjs2pdf("index.html","slides.pdf",compression="printer")             # 300 dpi, lossless images
+slides::revealjs2pdf("index.html","slides.pdf",images="jpeg",dpi=200,qfactor=0.2) # smaller file
+slides::revealjs2pdf("index.html","slides.pdf",compression="none")                # no compression
 ```
-This is also scripted in the file `revealjs2pdf`.
