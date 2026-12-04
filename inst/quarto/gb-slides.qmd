@@ -27,9 +27,9 @@ slidesurl:
 decktape: 
    footer-size: "0.6em"
 chunks:
-   source-size: "1.2em"
-   output-size: ".6em"
-   max-height: "none"
+   source-size:   # font size of the code (e.g. "1.2em"; default: "1.4em")
+   output-size:   # font size of the output (e.g. ".6em"; default: ".75em")
+   max-height:    # height cap of the chunk (e.g. "none" or "90vh"; default: "85vh")
 math-numbers-font: false
 thank-you: 
    show: true
@@ -207,23 +207,25 @@ function(input, output) {
 ```
 
 ::: {.callout-important}
-## Controlling the font-size of code chunks
+## Controlling the font-size and height of code chunks
 
-This can be done by modifying the value set in the `./css/common.css` file:
-```{.css code-line-numbers="5,10"}
-.reveal div.sourceCode {
-  margin: 0;
-  overflow: auto;
-  border-color: $link-color;
-  font-size: 1.40em;
-}
+- Defaults (`1.40em`, `.75em` and `85vh`=85% of the window height) are set in `./css/common.css` and can be changed in the `yml` of the `.qmd` file
+  ```yaml
+  chunks:
+     source-size: "1.2em"   # font size of the code
+     output-size: ".6em"    # font size of the output
+     max-height: "none"     # height cap of the chunk ("none" = no cap)
+  ```
+- Can also change them for a single slide or a single chunk, using the corresponding CSS variables
+  ```markdown
+  ## Slide title {style="--chunk-output-size: .55em;"}
 
-/* This controls the font size of the output of R chunks */
-.reveal pre:not(.sourceCode) {
-  font-size: .75em;
-}
-```
+  ::: {style="--chunk-source-size: 1em; --chunk-max-height: none;"}
+  (R chunk here)
+  :::
+  ```
 :::
+
 ::: footer
 Learn more: [Syntax Highlighting](https://quarto.org/docs/output-formats/html-code.html#highlighting)
 :::
