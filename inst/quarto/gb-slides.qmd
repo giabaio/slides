@@ -862,7 +862,7 @@ Learn more: [Jupyter widgets](https://quarto.org/docs/interactive/widgets/jupyte
      - ted
 -->
 ::: {.content-hidden unless-meta="thank-you.show"}
-{{< include assets/thankyou.qmd >}}
+{{< include assets/_thankyou.qmd >}}
 :::
 
 ::::
