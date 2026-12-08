@@ -1,6 +1,8 @@
 ```{r}
 #| echo: false
-tk=rmarkdown::metadata$`thank-you`$file
+meta=rmarkdown::metadata
+if (file.exists("_quarto.yml")) meta=c(meta,yaml::read_yaml("_quarto.yml"))
+tk=meta$`thank-you`$file
 file=list.files("images",pattern=paste0("^",tk,"\\.(mp4|gif)$"),full.names=TRUE)[1]
 bg=ifelse(grepl("\\.mp4$",file),"background-video","background-image")
 ```
