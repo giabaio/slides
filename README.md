@@ -1,6 +1,6 @@
 # `slides` - an `R` package to create `quarto` slides templates <img src="man/figures/logo.png" align="right" height="139" />
 
-The package creates templated `quarto` slides, to be rendered to `html` (via `reveal.js`) or to `pdf` (via `beamer`, for the UCL theme only). The `xaringan` templates included in previous versions (up to 0.8.0) have been removed.
+The package creates templated `quarto` slides, to be rendered to `html` (via `reveal.js`). The `xaringan` templates included in previous versions (up to 0.8.0) have been removed.
 
 ## `quarto`
 Building on the work of Cara Thompson (for the package `samplespace`, which contains UCL Stats Science-themed slides), the template is based on `quarto` and `reveal.js` and it also uses the newest (2026) UCL official template. The way in which the slides are created is one and is based on the `slides` function `quarto_slides`. This takes as inputs the name of the file and the folder into which the presentation is to be saved.
@@ -55,19 +55,9 @@ The title page can be modified by changing the template in `_extension/XXX/title
 ```
 where the file `assets/template.html` is added (from [here](https://github.com/quarto-dev/quarto-cli/blob/main/src/resources/formats/revealjs/pandoc/template.html)) and modified as required.
 
-In addition, **for the UCL** theme only, the slides can be rendered using either `revealjs` (to `html`) or `beamer` (to `pdf`). This is controlled by the input
-```
-#' Format. Here selects the style of the slides (can also use `gb-revealjs` or `bmhe-revealjs`).
-format: 
-  ucl-XXX
-```
-where `XXX` is either `revealjs` or `beamer`. 
-
-The folder `ucl` contains a further subfolder `beamer`, in which the `beamer` theme is coded up in the `ucl-template.tex` file. There are also a number of `.lua` filters that can be used to aid `pandoc` processing through LaTeX.
-
 ## Printing the `html` slides
 
-The `revealjs` slides can be printed to pdf more efficiently using `decktape`. It's possible to use the default pathway from `quarto` (press `e` then print to pdf),
+The `revealjs` slides can be printed to pdf very efficiently using `decktape`. It's possible to use the default pathway from `quarto` (press `e` then print to pdf),
 but this may not handle title page background or some formulae very well.
 
 `decktape` is installed with
