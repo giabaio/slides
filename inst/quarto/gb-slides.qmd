@@ -230,7 +230,6 @@ function(input, output) {
 Learn more: [Syntax Highlighting](https://quarto.org/docs/output-formats/html-code.html#highlighting)
 :::
 
-:::: {.content-visible when-format="revealjs"}
 ## Code Animations {auto-animate="true"}
 
 (Slide 2)
@@ -364,7 +363,6 @@ CONTENT
 :::
 ```
 :::
-::::
 
 ## Executable Code
 
@@ -406,15 +404,10 @@ This is achieved adding the options
 ```
 to that specific `R` chunk setup
 
-:::: {.content-visible when-format="beamer"}
-# A section
-::::
-
 # A section {.divider}
 
 Using the tag `{.divider}` makes for some nicer `css` formatting (especially under `ucl-revealjs`) 
 
-:::: {.content-visible when-format="revealjs"}
 # And another {.divider-bg footer="false"}
 
 Using the tag `{.divider-bg}` gives a background in line with the UCL 2026 template
@@ -527,7 +520,6 @@ Learn more: [LaTeX Equations](https://quarto.org/docs/authoring/markdown-basics.
 All the text on this slide is smaller. Not entirely sure what the use case is! Maybe long quotes?
 
 *"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."*
-::::
 
 ## Column Layout
 
@@ -640,27 +632,6 @@ Text to highlight here...
 Learn more: [Fragments](https://quarto.org/docs/presentations/revealjs/advanced.html#fragments)
 :::
 
-:::: {.content-visible when-format="beamer"}
-## Fragments (in beamer)
-
-- The file `beamer-meta.lua` defines a filter to map the code `::: {.fragment .highlight-XXX}`, which is specific to `revealjs`
--  More colours can be defined and added to the filter, in the part
-   ```{=latex}
-   \begin{verbatim}
-    local highlight_colors = {
-      ["highlight-red"]      = "red",
-      ["highlight-green"]    = "green",
-      ["highlight-blue"]     = "blue",
-      ["highlight-itared"]   = "italian-red",
-      ["highlight-itagreen"] = "italian-green",
-      ["new-colour"]         = "new-colour"
-   }
-   \end{verbatim}
-   ```
-   and the `new-colour` must also be defined in the `ucl-beamer.tex` template (both under `_extensions/ucl/beamer`)
-::::
-
-:::: {.content-visible when-format="revealjs"}
 ## Frame-Controlled Fragments
 
 - Some initial bullet point
@@ -834,7 +805,6 @@ tinytable::tt(mtcars)
 ```
 :::
 
-
 ## Interactive Slides {.smaller transition="slide"}
 
 Include Jupyter widgets and htmlwidgets in your presentations
@@ -865,12 +835,12 @@ Learn more: [Jupyter widgets](https://quarto.org/docs/interactive/widgets/jupyte
 {{< include assets/thankyou.qmd >}}
 :::
 
-::::
 
 <!-- If the meta parameter 'thank-you' is set to "false", then use a plain
      text "Thank you" page. There's another version, which includes an AI-generated
      image -- there are two versions (thank-you.png and thank-you-book.png)
 -->
+
 ::: {.content-visible unless-meta="thank-you.show"}
 ## 
 
@@ -879,12 +849,12 @@ Learn more: [Jupyter widgets](https://quarto.org/docs/interactive/widgets/jupyte
 Thank you!
 :::
 ::::
+:::
 
 
 ## {footer="false" .no-logo}
 
 ::: {.center style="position: absolute; top: -40px;"}
-![](images/thank-you.png)
+![](images/thank-you-book.png)
 :::
 
-:::
