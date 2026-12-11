@@ -2,6 +2,7 @@
 #' Attributes of this deck (the settings shared by all the decks in the folder,
 #' including the format, are in '_quarto.yml' and can be overridden here)
 title: "A very long title for my slides, which may span across two lines"
+subtitle: ""
 shorttitle: "A short title"
 date: ""
 conference:
@@ -9,7 +10,7 @@ conference:
    location: Where it is
    session: The name of the session
 shortconference: "A shorter title of the conference"
-#' Author's details (in 'authors/'). For a course, also add 'assets/dropdown.yml'
+#' Author's details (in 'authors/'). 
 metadata-files:
   - authors/gianluca-baio.yml
 ---

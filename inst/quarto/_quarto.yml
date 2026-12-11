@@ -5,31 +5,30 @@
 project:
   type: default
   #' The rendered slides (and the files they need) go in '_deck', which is the
-  #' folder to publish (e.g. with the 'publish-slides' script). The folders 'images'
-  #' and 'css' are copied there too ('_extensions' isn't needed by the slides)
+  #' folder to publish (e.g. with the 'publish-slides' script).
   output-dir: _deck
   render:
     - "*.qmd"
     - "!assets/"
+#' The folders 'images'and 'css' are copied there too ('_extensions' and
+#' '_freeze' aren't needed by the slides)
   resources:
     - images/
     - css/
     - "!_extensions/"
+    - "!_freeze"
 
 #' Format. Here selects the style of the slides; other choices are 'gb-revealjs'
 #' and 'bmhe-revealjs' (a single deck can use a different one in its own yml)
 format:
   ucl-revealjs
-#' Should the compiled images have a transparent background? (good for UCL2026 style)
-img-bg: true
 
 #' Only re-runs the R code of the decks that have changed
 execute:
   freeze: auto
 
 #' Defaults for the attributes of the decks (can be overridden in each deck)
-subtitle: ""
-date: ""
+date-format: "D MMMM YYYY"
 postit:
    random-talks: true
    social-media: true
@@ -47,11 +46,11 @@ math-numbers-font: false
 thank-you:
    show: true
    file: reese
+img-bg: true
 bibliography: "/home/gianluca/Dropbox/Rstuff/Website/publications/mypubs.bib"
-date-format: "D MMMM YYYY"
 #' For a course: the webpage of the course, linked (home icon) at the end of the
 #' footer; see also 'assets/dropdown.yml' for a menu with links to all the decks
-# course-url: "https://..."
+course-url: ""
 
 #' Footer. The contact links ({{< meta linkedin-link >}} etc.) are made by the
 #' slides-meta filter from the author's file (in 'authors/') and are left out if
@@ -62,7 +61,8 @@ footer: |
    &copy; {{< meta author >}} ({{< meta institute.abbr >}}) &nbsp; | &nbsp;
    {{< meta linkedin-link >}} {{< meta mastodon-link >}} {{< meta x-twitter-link >}}
    {{< meta github-link >}} {{< meta email-link >}} {{< meta url-link >}} | &nbsp;
-   {{< meta shorttitle-string >}} {{< meta shortconference-string >}} {{< meta shortdate >}} {{< meta slides-url >}} {{< meta course-link >}}
+   {{< meta shorttitle-string >}} {{< meta shortconference-string >}} {{< meta shortdate >}}
+   {{< meta slides-url >}} {{< meta course-link >}}
 
 #' Other settings
 filters:
@@ -70,3 +70,4 @@ filters:
  - math-numbers-text
 lightbox: auto
 from: markdown+emoji
+
