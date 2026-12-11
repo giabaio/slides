@@ -29,15 +29,18 @@ The settings are split into a few different blocks.
 1. Attributes of the deck (in the `yml` of the `qmd` file).
 These are the data that define the specific presentation such as:
    - `title`
+   - `subtitle` (default at `""`; if present goes under the main title)
    - `shorttitle` (the text that goes into the footer)
    - `date` (if `""` then today's date gets parsed and included in the title slides and in the footer; otherwise it must be an actual date, e.g. `2026-10-21`, because Quarto parses it: text such as "Term 2" would become 1 February 2001)
    - `conference` (a multi-item field, including details of the `name` of the conference, the `location` of the conference and the name of the `session`. Either of these can be left empty)
    - `shortconference` (a string with a shorter version of the conference name to go into the footer)
-   - `metadata-files` (the file with the details of the author, in `authors/`)
+   - `metadata-files` (the file with the details of the author, in `authors/`; for a course, also `assets/dropdown.yml`, see below)
 
 2. Settings shared by all the decks (in `_quarto.yml`). Any of these can be overridden in a specific deck:
+   - `project` (the settings of the project: the decks to render, the output folder `_deck` and the folders copied there, see "Publishing the slides" below)
    - `format` (the theme: `ucl-revealjs`, `gb-revealjs` or `bmhe-revealjs`)
-   - `subtitle` (default at `""`; if present goes under the main title)
+   - `execute: freeze: auto` (only the decks that have changed are re-run when the whole project is rendered)
+   - `date-format` (the `quarto` command to format the way in which the date should appear)
    - `postit` (a multi-item field with values `random-talks` and `social-media`; if either is set to `true`, then the post-it is included in the title page)
    - `slidesurl` (a multi-item field with values `show` and `url`, a link to the page at which the slides are hosted/available. If `show: false`, then nothing appears in the footer)
    - `decktape` (a potentially multi-item field with values to format the resulting pdf file when passed through `decktape`. Currently, only `footer-size` is set to `"0.6em"`, which is the default relative font size of the text in the footer under `decktape` and then pdf. This has no effect whatsoever on the html version of the slides).
@@ -46,9 +49,9 @@ These are the data that define the specific presentation such as:
    - `thank-you` (a multi-item field with values `show` and the name of the `file` containing the thank-you `gif` or `mp4`. If `show` is `true` then shows the thank-you slide at the end of the presentation, according to the value of `file`, whose options are `reese`, `phoebe`, `michelle`, `ted`, `ita` and `joey` --- can add as many as needed...). If a `gif` file is too large, can use instead `MP4` format -- and can use the file `gif2mp4` to convert.
    - `img-bg` (a logical switch to instruct whether compiled images should have a transparent background -- specifically helpful for the `ucl` template)
    - `bibliography` (the full path to the file containing the `bib` file with the references to be used, if needed)
-   - `date-format` (the `quarto` command to format the way in which the date should appear)
+   - `course-url` (the webpage of a course; if not `""`, a home icon linking to it is shown at the end of the footer, see below)
    - `footer` (the elements of the footer, see below)
-   - `execute: freeze: auto` (only the decks that have changed are re-run when the whole project is rendered)
+   - `filters`, `lightbox` and `from` (other `quarto` settings: the `lua` filters run by all the decks, the lightbox for images and the extensions of markdown, e.g. emoji)
 
 3. Details of the author (in `authors/gianluca-baio.yml`, loaded via `metadata-files`). For a deck by another author (e.g. a guest lecture), the file can be copied (e.g. to `authors/another-author.yml`), modified and loaded instead. The title slide and the footer build all the links from the fields below, so no markdown links need to be written. Each contact field has an `icon`, which is shown in the title slide exactly as written (by default a fontawesome icon, coloured with the CSS variable `--icon-<name>` set by the theme)
    - `author` (the name of the author, shown in the title slide and, via `{{< meta author >}}`, in the footer)
@@ -79,12 +82,12 @@ These are the data that define the specific presentation such as:
 A course is simply a project with several decks. Two optional elements link the decks together:
 
 - a dropdown menu in the footer, with links to all the decks: the list of decks is written in `assets/dropdown.yml`, which is then added to the `metadata-files` of each deck
-- a link (home icon) at the end of the footer to the webpage of the course, which is shown when `course-url` is set in `_quarto.yml`
+- a link (home icon) at the end of the footer to the webpage of the course, which is shown when `course-url` in `_quarto.yml` is set to the address of the webpage (rather than `""`)
 
 Both are left out of the footer when not set up, so nothing needs to change in the footer itself. The structure of the dropdown menu is in `css/dropdown.css` and its colours in `css/ucl.css`, `css/gb.css` and `css/bmhe.css`.
 
 ### Publishing the slides
-Rendering the project (e.g. with `quarto render` in its folder, or rendering a deck from RStudio) puts the slides and all the files they need (the `html` files, the `*_files` folders, `images` and `css`) in the folder `_deck`, which is the one to publish. The script `publish-slides` (or the function `publish_slides`) copies the content of `_deck` to a target folder; if the project has a single deck, its `html` file is renamed `index.html` (with several decks, the names are kept, since the decks link to each other).
+Rendering the project (e.g. with `quarto render` in its folder, or rendering a deck from RStudio) puts the slides and all the files they need (the `html` files, the `*_files` folders, `images` and `css`) in the folder `_deck`, which is the one to publish. The folders copied to `_deck` are listed under `resources` in `_quarto.yml`; `_extensions` and `_freeze` (the results of the `R` code stored by `freeze: auto`) are excluded, as they are not needed by the slides. The script `publish-slides` (or the function `publish_slides`) copies the content of `_deck` to a target folder; if the project has a single deck, its `html` file is renamed `index.html` (with several decks, the names are kept, since the decks link to each other).
 
 The `format` selects one of the themes in the `_extensions` folder, which contains a number of subfolders, each defining a specific theme:
 

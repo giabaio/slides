@@ -10,13 +10,13 @@ project:
   render:
     - "*.qmd"
     - "!assets/"
-#' The folders 'images'and 'css' are copied there too ('_extensions' and
+#' The folders 'images' and 'css' are copied there too ('_extensions' and
 #' '_freeze' aren't needed by the slides)
   resources:
     - images/
     - css/
     - "!_extensions/"
-    - "!_freeze"
+    - "!_freeze/"
 
 #' Format. Here selects the style of the slides; other choices are 'gb-revealjs'
 #' and 'bmhe-revealjs' (a single deck can use a different one in its own yml)
