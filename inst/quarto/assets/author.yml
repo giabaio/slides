@@ -2,39 +2,55 @@
 author:
   - name: "Gianluca Baio"
 institute:
-   - uni: "Department of Statistical Science &nbsp; | &nbsp; University College London"
+   uni: "Department of Statistical Science &nbsp; | &nbsp; University College London"
+   abbr: "UCL"
+#' Contact details. The title slide (and the footer) build the links from these fields,
+#' so there is no need to write markdown links. Each field has an 'icon', which is shown as it is
+#' (the colours --icon-<name> are set in the theme)
+#' NB: 'url' and 'github' are lists (with the dash '-'), even with a single item: the footer
+#'     uses the first one, e.g. {{< meta url.1.link >}}
 email:
-   text: "[g.baio@ucl.ac.uk](mailto:g.baio@ucl.ac.uk)"
+   address: "g.baio@ucl.ac.uk"
    icon: "[{{< fa envelope >}}]{style='color: var(--icon-email, currentColor); height: 0.8em'}"
 url:
-  - text: "[https://gianluca.statistica.it](https://gianluca.statistica.it)"
+  - link: "https://gianluca.statistica.it"
     icon: "[{{< fa globe >}}]{style='color: var(--icon-web, currentColor); height: 0.8em'}"
-  - text: "[https://egon.stats.ucl.ac.uk/research/statistics-health-economics](https://egon.stats.ucl.ac.uk/research/statistics-health-economics)"
+  - link: "https://egon.stats.ucl.ac.uk/research/statistics-health-economics"
     icon: "[{{< fa globe >}}]{style='color: var(--icon-web, currentColor); height: 0.8em'}"
+#' GitHub: the link is https://github.com/<handle>
 github:
-  - text: "[https://github.com/giabaio](https://github.com/giabaio)"
+  - handle: "giabaio"
     icon: "[{{< fa brands github >}}]{style='color: var(--icon-github, currentColor); height: 0.8em'}"
-  - text: "[https://github.com/StatisticsHealthEconomics](https://github.com/StatisticsHealthEconomics)"
+  - handle: "StatisticsHealthEconomics"
     icon: "[{{< fa brands github >}}]{style='color: var(--icon-github, currentColor); height: 0.8em'}"
-social:
-  - text: '[\@gianlubaio@mas.to](https://mas.to/@gianlubaio)'
-    icon: "[{{< fa brands mastodon >}}]{style='color: var(--icon-mastodon, currentColor); height: 0.8em'}"
-  # - text: '[\@gianlubaio](https://twitter.com/gianlubaio)'
-  #   icon: "[{{< fa brands square-x-twitter >}}]{style='color: var(--icon-x-twitter, currentColor); height: 0.8em'}"
-  - text: '[gianluca-baio](https://www.linkedin.com/in/gianluca-baio/)'
-    icon: "[{{< fa brands linkedin >}}]{style='color: var(--icon-linkedin, currentColor); height: 0.8em'}"
+#' Social media (shown in this order in the title slide: mastodon, x-twitter, linkedin)
+#' Mastodon: shown as @<handle>@<server>, with link https://<server>/@<handle> (write both without '@')
+mastodon:
+   handle: "gianlubaio"
+   server: "mas.to"
+   icon: "[{{< fa brands mastodon >}}]{style='color: var(--icon-mastodon, currentColor); height: 0.8em'}"
+#' X: shown as @<handle>, with link https://x.com/<handle> (write the handle without '@')
+# x-twitter:
+#    handle: "gianlubaio"
+#    icon: "[{{< fa brands square-x-twitter >}}]{style='color: var(--icon-x-twitter, currentColor); height: 0.8em'}"
+#' LinkedIn: link https://www.linkedin.com/in/<handle>/
+linkedin:
+   handle: "gianluca-baio"
+   icon: "[{{< fa brands linkedin >}}]{style='color: var(--icon-linkedin, currentColor); height: 0.8em'}"
+#' ORCID: link https://orcid.org/<id>, shown only if show: true
 orcid:
    show: false
-   url: "[https://orcid.org/0000-0003-4314-2570](https://orcid.org/0000-0003-4314-2570)"
+   id: "0000-0003-4314-2570"
    icon: "[{{< fa brands orcid >}}]{style='color: var(--icon-orcid, currentColor); height: 0.8em'}"
 date-format: "D MMMM YYYY"
 #' Here defines the elements of the footer. May want to change the various elements
 footer: |
-   &copy; Gianluca Baio (UCL) &nbsp; | &nbsp;
-      [{{< fa brands linkedin >}}](https://www.linkedin.com/in/gianluca-baio/){title='Follow me on LinkedIn'} &nbsp;
-      [{{< fa brands mastodon >}}](https://mas.to/@gianlubaio){title='Follow me on Mastodon'} &nbsp;
-      [{{< fa brands github >}}](https://github.com/giabaio){title='Check out my repos'} &nbsp;
-      [{{< fa envelope >}}](mailto:g.baio@ucl.ac.uk){title='Email me'} &nbsp;
-      [{{< fa brands firefox >}}](https://gianluca.statistica.it){title='Visit my website'} &nbsp; | &nbsp;
+   &copy; {{< meta author >}} ({{< meta institute.abbr >}}) &nbsp; | &nbsp;
+      [{{< fa brands linkedin >}}](https://www.linkedin.com/in/{{< meta linkedin.handle >}}/){title='Follow me on LinkedIn'} &nbsp;
+      [{{< fa brands mastodon >}}](https://{{< meta mastodon.server >}}/@{{< meta mastodon.handle >}}){title='Follow me on Mastodon'} &nbsp;
+      [{{< fa brands github >}}](https://github.com/{{< meta github.1.handle >}}){title='Check out my repos'} &nbsp;
+      [{{< fa envelope >}}](mailto:{{< meta email.address >}}){title='Email me'} &nbsp;
+      [{{< fa brands firefox >}}]({{< meta url.1.link >}}){title='Visit my website'} &nbsp; | &nbsp;
       {{< meta shorttitle-string >}} {{< meta shortconference-string >}} {{< meta shortdate >}} {{< meta slides-url >}}
-      <!-- [{{< fa brands x-twitter >}}](https://twitter.com/giabaio){title='Follow me on X'} &nbsp; -->
+#' To add X to the footer (if 'x-twitter' is set above), add this line before the one with the email:
+#'    [{{< fa brands x-twitter >}}](https://x.com/{{< meta x-twitter.handle >}}){title='Follow me on X'} &nbsp;

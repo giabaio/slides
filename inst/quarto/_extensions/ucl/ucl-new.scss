@@ -109,6 +109,8 @@ section.has-dark-background h1 {
 .reveal .mail-websites {
   font-family: 'Ubuntu Mono';
   font-size: .8em;
+  /* Colour of the plain text, e.g. the " | " separators (the links have their own colour) */
+  color: #fafafa;
   opacity:0.8;
   margin-left: 11vw!important;
   text-align: left;

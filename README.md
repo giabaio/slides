@@ -31,15 +31,20 @@ These are the data that define the specific presentation such as:
    - `img-bg` (a logical switch to instruct whether compiled images should have a transparent background -- specifically helpful for the `ucl` template)
    - `bibliography` (the full path to the file containing the `bib` file with the references to be used, if needed)
    
-2. (Semi-)Fixed attributes (these don't *need* to, but can be changed)
-   - `author` (a multi-item field, possibly with multiple `author` values, to show in the title slide)
-   - `institute` (a multi-item field, including by default the value `uni` with department and institution, to show in the title slide)
-   - `email` (a multi-item field with the `text` for the URL of the email and the `icon`, using fontawesome)
-   - `url` (a multi-item field, containing multiple values such as `text`, the actual URL of the webpage to show in the title slide and `icon`, using fontawesome)
-   - `github` (a multi-item field, containing multiple values such as `text`, the actual URL of the GitHub repo to show in the title slide and `icon`, using fontawesome)
-   - `social` (a multi-item field, containing multiple values such as `text`, the actual link to the social media channel to show in the title slide and `icon`, using fontawesome)
-   - `orcid` (a multi-item field, containing multiple values such as `show`, which defaults to `false`, `url`, the actual link to the ORCHID page, to show in the title slide and `icon`, using fontawesome)
+2. (Semi-)Fixed attributes (these don't *need* to, but can be changed). These are stored in `assets/author.yml`, loaded via `metadata-files`. The title slide and the footer build all the links from the fields below, so no markdown links need to be written. Each contact field has an `icon`, which is shown exactly as written (by default a fontawesome icon, coloured with the CSS variable `--icon-<name>` set by the theme)
+   - `author` (the name of the author, shown in the title slide and, via `{{< meta author >}}`, in the footer)
+   - `institute` (with values `uni` (department and institution, shown in the title slide) and `abbr` (a short version, used in the footer via `{{< meta institute.abbr >}}`))
+   - `email` (with values `address` and `icon`; the link is `mailto:<address>`)
+   - `url` (a list of webpages, each with values `link` and `icon`)
+   - `github` (a list of GitHub accounts, each with values `handle` and `icon`; the link is `https://github.com/<handle>`)
+   - `mastodon` (with values `handle`, `server` and `icon`, both written without `@`; shown as `@<handle>@<server>`, with link `https://<server>/@<handle>`)
+   - `x-twitter` (with values `handle` (written without `@`) and `icon`; link `https://x.com/<handle>`)
+   - `linkedin` (with values `handle` and `icon`; link `https://www.linkedin.com/in/<handle>/`)
+   - `orcid` (with values `show` (default `false`), `id` and `icon`; link `https://orcid.org/<id>`)
    - `date-format` (the `quarto` command to format the way in which the date should appear)
+   - `footer` (the elements of the footer, built from the fields above, e.g. `&copy; {{< meta author >}} ({{< meta institute.abbr >}})` or `https://{{< meta mastodon.server >}}/@{{< meta mastodon.handle >}}`)
+
+   NB: `url` and `github` must be written as lists (with the dash `-`), even with a single item: the footer uses the first one, e.g. `{{< meta url.1.link >}}` or `{{< meta github.1.handle >}}`. The social media fields are shown in the title slide in the order mastodon, x-twitter, linkedin (any of them can be left out). Multiple items in the same row of the title slide are separated by " | " (class `.contact-item` in `css/common.css`)
    
 3. Computed attributes (from other parts of the yml file)
    - These are not written in the `yml`: they are computed automatically when the slides are rendered, by the `lua` filter `_extensions/slides-meta/slides-meta.lua`, which is run by all the themes (`ucl`, `gb` and `bmhe`). They are:

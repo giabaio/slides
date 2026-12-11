@@ -381,3 +381,13 @@ html.decktape .reveal div.slide-number {
   padding: 0 !important;
   font-size: var(--decktape-footer-size) !important;
 }
+
+/* Contact details in the title slide (url, github and social media): multiple items in
+   the same row are separated by " | ". The separator is only added between items that are
+   actually there, so a missing field doesn't leave a dangling separator */
+.reveal .contact-item {
+  white-space: nowrap;
+}
+.reveal .contact-item + .contact-item::before {
+  content: "\00a0|\00a0";
+}

@@ -14,23 +14,24 @@ $endfor$
 $for(institute)$
 <p style="margin:0px; opacity:0.8;font-family: Inter Tight;">$institute.uni$</p>
 $endfor$
-$for(email)$
-<p style="margin:5px; font-family: 'Ubuntu Mono'; font-size: .9em; opacity:0.8;">$email.icon$ $email.text$</p>
-$endfor$
+$if(email)$
+<p style="margin:5px; font-family: 'Ubuntu Mono'; font-size: .9em; opacity:0.8;">$email.icon$ <a href="mailto:$email.address$">$email.address$</a></p>
+$endif$
 
 <br>
 
 $if(orcid.show)$
-<p style="margin:0px; font-size: .9em; font-family: 'Ubuntu Mono'; opacity:0.8;">$orcid.icon$ $orcid.url$</p>
+<p style="margin:0px; font-size: .9em; font-family: 'Ubuntu Mono'; opacity:0.8;">$orcid.icon$ <a href="https://orcid.org/$orcid.id$">https://orcid.org/$orcid.id$</a></p>
 $endif$
 
 $for(url)$
-<p style="margin:0px 15px 0px 15px; font-family: 'Ubuntu Mono'; font-size: .9em; opacity:0.8">$url.icon$ $url.text$</p>
+<p style="margin:0px 15px 0px 15px; font-family: 'Ubuntu Mono'; font-size: .9em; opacity:0.8">$it.icon$ <a href="$it.link$">$it.link$</a></p>
 $endfor$
 
-<p style="margin:0px 15px 0px 15px; font-family: 'Ubuntu Mono'; font-size: .9em; opacity:0.8;">$for(github)$$github.icon$ $github.text$ &nbsp; $endfor$</p>
+$-- Multiple items in the same row are separated by " | " (see .contact-item in css/common.css)
+<p style="margin:0px 15px 0px 15px; font-family: 'Ubuntu Mono'; font-size: .9em; opacity:0.8;">$for(github)$<span class="contact-item">$it.icon$ <a href="https://github.com/$it.handle$">https://github.com/$it.handle$</a></span>$endfor$</p>
 
-<p style="margin:0px 15px 0px 15px; font-family: 'Ubuntu Mono'; font-size: .9em; opacity:0.8;">$for(social)$$social.icon$ $social.text$ &nbsp; &nbsp;$endfor$</p>
+<p style="margin:0px 15px 0px 15px; font-family: 'Ubuntu Mono'; font-size: .9em; opacity:0.8;">$if(mastodon)$<span class="contact-item">$mastodon.icon$ <a href="https://$mastodon.server$/@$mastodon.handle$">@$mastodon.handle$@$mastodon.server$</a></span>$endif$$if(x-twitter)$<span class="contact-item">$x-twitter.icon$ <a href="https://x.com/$x-twitter.handle$">@$x-twitter.handle$</a></span>$endif$$if(linkedin)$<span class="contact-item">$linkedin.icon$ <a href="https://www.linkedin.com/in/$linkedin.handle$/">$linkedin.handle$</a></span>$endif$</p>
 
 <br>
 $if(conference.session)$

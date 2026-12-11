@@ -11,30 +11,19 @@ $endif$
 $for(author)$
 <p style="margin:6vh 0px .3em 0px;" class="author">$author$</p>
 $endfor$
-$for(email)$
-<p style="margin:0px 15px 0px 15px;" class="mail-websites">$email.icon$ $email.text$</p>
-$endfor$
+$if(email)$
+<p style="margin:0px 15px 0px 15px;" class="mail-websites">$email.icon$ <a href="mailto:$email.address$">$email.address$</a></p>
+$endif$
 
-<p style="margin:0px 15px 0px 15px;" class="mail-websites">
-$for(url)$
-  <span style="white-space: no-wrap;">$url.icon$ $url.text$</span>$sep$<span style="color: #fafafa;">&nbsp;|&nbsp;</span>
-$endfor$
-</p>
+$-- Multiple items in the same row are separated by " | " (see .contact-item in css/common.css)
+<p style="margin:0px 15px 0px 15px;" class="mail-websites">$for(url)$<span class="contact-item">$it.icon$ <a href="$it.link$">$it.link$</a></span>$endfor$</p>
 
-<p style="margin:0px 15px 0px 15px;" class="mail-websites">
-$for(github)$
-  <span style="white-space: no-wrap;">$github.icon$ $github.text$</span>$sep$<span style="color: #FAFAFA;">&nbsp;|&nbsp;</span>
-$endfor$
-</p>
+<p style="margin:0px 15px 0px 15px;" class="mail-websites">$for(github)$<span class="contact-item">$it.icon$ <a href="https://github.com/$it.handle$">https://github.com/$it.handle$</a></span>$endfor$</p>
 
-<p style="margin:0px 15px 0px 15px;" class="mail-websites">
-$for(social)$
-  <span style="white-space: no-wrap;">$social.icon$ $social.text$</span>$sep$<span style="color: #FAFAFA;"> &nbsp;|&nbsp;</span>
-$endfor$
-</p>
+<p style="margin:0px 15px 0px 15px;" class="mail-websites">$if(mastodon)$<span class="contact-item">$mastodon.icon$ <a href="https://$mastodon.server$/@$mastodon.handle$">@$mastodon.handle$@$mastodon.server$</a></span>$endif$$if(x-twitter)$<span class="contact-item">$x-twitter.icon$ <a href="https://x.com/$x-twitter.handle$">@$x-twitter.handle$</a></span>$endif$$if(linkedin)$<span class="contact-item">$linkedin.icon$ <a href="https://www.linkedin.com/in/$linkedin.handle$/">$linkedin.handle$</a></span>$endif$</p>
 
 $if(orcid.show)$
-<p style="margin:0px;" class="mail-websites">$orcid.icon$ $orcid.url$</p>
+<p style="margin:0px;" class="mail-websites">$orcid.icon$ <a href="https://orcid.org/$orcid.id$">https://orcid.org/$orcid.id$</a></p>
 $endif$
 
 <br>
