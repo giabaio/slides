@@ -26,10 +26,10 @@ A single presentation is a project with one `qmd` file. For a course (or any set
 ### Settings for the `quarto` slides
 The settings are split into a few different blocks.
 
-1. Attributes of the deck (in the `yml` of the `qmd` file). 
-These are the data that define the specific presentation such as: 
-   - `title` 
-   - `shorttitle` (the text that goes into the footer) 
+1. Attributes of the deck (in the `yml` of the `qmd` file).
+These are the data that define the specific presentation such as:
+   - `title`
+   - `shorttitle` (the text that goes into the footer)
    - `date` (if `""` then today's date gets parsed and included in the title slides and in the footer; otherwise it must be an actual date, e.g. `2026-10-21`, because Quarto parses it: text such as "Term 2" would become 1 February 2001)
    - `conference` (a multi-item field, including details of the `name` of the conference, the `location` of the conference and the name of the `session`. Either of these can be left empty)
    - `shortconference` (a string with a shorter version of the conference name to go into the footer)
@@ -49,7 +49,7 @@ These are the data that define the specific presentation such as:
    - `date-format` (the `quarto` command to format the way in which the date should appear)
    - `footer` (the elements of the footer, see below)
    - `execute: freeze: auto` (only the decks that have changed are re-run when the whole project is rendered)
-   
+
 3. Details of the author (in `authors/gianluca-baio.yml`, loaded via `metadata-files`). For a deck by another author (e.g. a guest lecture), the file can be copied (e.g. to `authors/another-author.yml`), modified and loaded instead. The title slide and the footer build all the links from the fields below, so no markdown links need to be written. Each contact field has an `icon`, which is shown in the title slide exactly as written (by default a fontawesome icon, coloured with the CSS variable `--icon-<name>` set by the theme)
    - `author` (the name of the author, shown in the title slide and, via `{{< meta author >}}`, in the footer)
    - `institute` (with values `uni` (department and institution, shown in the title slide) and `abbr` (a short version, used in the footer via `{{< meta institute.abbr >}}`))
@@ -62,7 +62,7 @@ These are the data that define the specific presentation such as:
    - `orcid` (with values `show` (default `false`), `id` and `icon`; link `https://orcid.org/<id>`)
 
    NB: `url` and `github` must be written as lists (with the dash `-`), even with a single item: the footer uses the first one. The social media fields are shown in the title slide in the order mastodon, x-twitter, linkedin (any of them can be left out). Multiple items in the same row of the title slide are separated by " | " (class `.contact-item` in `css/common.css`)
-   
+
 4. Computed attributes (from other parts of the yml file)
    - These are not written in the `yml`: they are computed automatically when the slides are rendered, by the `lua` filter `_extensions/slides-meta/slides-meta.lua`, which is run by all the themes (`ucl`, `gb` and `bmhe`). They are:
      - `date-as-string` (the date in long form, for the title slide, e.g. "11 December 2026")
@@ -86,7 +86,7 @@ Both are left out of the footer when not set up, so nothing needs to change in t
 ### Publishing the slides
 Rendering the project (e.g. with `quarto render` in its folder, or rendering a deck from RStudio) puts the slides and all the files they need (the `html` files, the `*_files` folders, `images` and `css`) in the folder `_deck`, which is the one to publish. The script `publish-slides` (or the function `publish_slides`) copies the content of `_deck` to a target folder; if the project has a single deck, its `html` file is renamed `index.html` (with several decks, the names are kept, since the decks link to each other).
 
-The `format` selects one of the themes in the `_extensions` folder, which contains a number of subfolders, each defining a specific theme: 
+The `format` selects one of the themes in the `_extensions` folder, which contains a number of subfolders, each defining a specific theme:
 
 - `gb` (old UCL template)
 - `ucl` (current UCL theme)
@@ -94,7 +94,7 @@ The `format` selects one of the themes in the `_extensions` folder, which contai
 
 plus `slides-meta` (the computed attributes, see above), `math-numbers-text` (the font of numbers in maths), `jjallaire/code-visibility` and `quarto-ext/fontawesome`.
 
-The title page can be modified by changing the template in `_extension/XXX/title-page.html`. The appearance of the actual slides can also be modified by adding the code 
+The title page can be modified by changing the template in `_extension/XXX/title-page.html`. The appearance of the actual slides can also be modified by adding the code
 ```
 - template: "assets/template.html"
 ```
@@ -132,7 +132,7 @@ URL=${1:-"http://localhost:4321"}
 OUT=${2:-"slides.pdf"}
 decktape reveal --size 1600x900 --pause 1500 "$URL" "$OUT"
 ```
-to make the pdf files. It may fail with sites hosted on `netlify`, as it doesn't want to give access to the 
+to make the pdf files. It may fail with sites hosted on `netlify`, as it doesn't want to give access to the
 `xxx_files` folder. In that case, just do the local render.
 
 For password protected sites can do
