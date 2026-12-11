@@ -41,13 +41,22 @@ These are the data that define the specific presentation such as:
    - `date-format` (the `quarto` command to format the way in which the date should appear)
    
 3. Computed attributes (from other parts of the yml file)
-   - These are `R` code used to create variable using the dynamic information provided in the `yml` to be then passed to other parts of the `yml`, eg to create the footer
+   - These are not written in the `yml`: they are computed automatically when the slides are rendered, by the `lua` filter `_extensions/slides-meta/slides-meta.lua`, which is run by all the themes (`ucl`, `gb` and `bmhe`). They are:
+     - `date-as-string` (the date in long form, for the title slide, e.g. "11 December 2026")
+     - `shortdate` (the date in short form, for the footer, e.g. "11 Dec 2026")
+     - `shorttitle-string` and `shortconference-string` (`shorttitle` and `shortconference` followed by a separator, or empty if not given)
+     - `slides-url` (the link to the slides, only if `slidesurl: show: true`)
+   - The footer itself is still assembled in the `yml` (in `assets/author.yml`) from these pieces, using `{{< meta ... >}}`, so its order and content are changed there
+   - Any of these fields can still be set by hand in the `yml` of a specific deck (e.g. `date-as-string: "Autumn term"`), in which case the computed value is not used
+   - The separator, the format of the dates and the text and icon before the link to the slides are set in the `SETTINGS` block at the top of `slides-meta.lua`
    
 The rest of the `yml` defines the format of the `revealjs` slide. The `_extensions` folder contains a number of subfolders, each defining a specific theme: 
 
 - `gb` (old UCL template)
 - `ucl` (current UCL theme)
-- `bmhe` (summer school theme).
+- `bmhe` (summer school theme)
+
+plus `slides-meta` (the computed attributes, see above), `math-numbers-text` (the font of numbers in maths), `jjallaire/code-visibility` and `quarto-ext/fontawesome`.
 
 The title page can be modified by changing the template in `_extension/XXX/title-page.html`. The appearance of the actual slides can also be modified by adding the code 
 ```
