@@ -1,47 +1,17 @@
 ---
-#' Format. Here selects the style of the slides; other choice is 'gb-revealjs'.
-format: 
-  ucl-revealjs
-#' Author's details (can change in /assets/author.yml)
-metadata-files: 
-  - assets/author.yml
-
-#' Dynamic attributes (specific info to the slides being prepared)
+#' Attributes of this deck (the settings shared by all the decks in the folder,
+#' including the format, are in '_quarto.yml' and can be overridden here)
 title: "A very long title for my slides, which may span across two lines"
 shorttitle: "A short title"
-subtitle: ""
 date: ""
 conference:
    name: The name of the conference
    location: Where it is
    session: The name of the session
 shortconference: "A shorter title of the conference"
-postit: 
-   random-talks: true
-   social-media: true
-slidesurl: 
-   show: false
-   url: "[https://gianluca.statistica.it/slides/XXX](https://gianluca.statistica.it/slides/XXX)"
-   size: "0.75em"
-decktape: 
-   footer-size: "0.6em"
-chunks:
-   source-size:   # font size of the code (e.g. "1.2em"; default: "1.4em")
-   output-size:   # font size of the output (e.g. ".6em"; default: ".75em")
-   max-height:    # height cap of the chunk (e.g. "none" or "90vh"; default: "85vh")
-math-numbers-font: false
-thank-you: 
-   show: true
-   file: reese
-img-bg: true      # if true, compiled images have a transparent background (UCL2026 style)
-bibliography: "/home/gianluca/Dropbox/Rstuff/Website/publications/mypubs.bib"
-
-#' Other settings
-filters:
- - code-visibility
- - math-numbers-text
-lightbox: auto
-from: markdown+emoji
+#' Author's details (in 'authors/'). For a course, also add 'assets/dropdown.yml'
+metadata-files:
+  - authors/gianluca-baio.yml
 ---
 
 ```{r}

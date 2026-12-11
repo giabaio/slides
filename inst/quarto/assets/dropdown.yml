@@ -1,0 +1,10 @@
+#' For a course: a dropdown menu (in the footer) with links to all the decks in the
+#' project. List the html files of the decks below, then load this file in each deck
+#' via 'metadata-files' (and set 'course-url' in '_quarto.yml' for the link back to
+#' the course webpage). Standalone decks don't need this file
+dropdown: |
+   [[{{< fa chevron-circle-down >}}]{.mydropbtn} [
+   [1. Lecture 1](index.html)
+   [2. Lecture 2](lecture2.html)
+   ]{.mydropdown-content}
+   ]{.mydropdown} &nbsp;

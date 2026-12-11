@@ -128,13 +128,16 @@ knitr::opts_chunk$set(
 )
 
 # Additional graphical instructions to add to the normal ./assets/setup.R *only* if the style chosen in ucl-revealjs
-# NB: In a Quarto project (eg created from the course-slides template), rmarkdown::metadata only
-#     holds the YAML header of the qmd file, so 'format' and 'img-bg' defined in _quarto.yml are
-#     missed. Thus, if a _quarto.yml sits next to the qmd file, merge the two (the header comes
-#     first, so its values take precedence). Standalone decks (from the slides package) have no
-#     _quarto.yml, so only the header is used (and parent folders are never searched)
+# NB: In a Quarto project (as created by make_slides), rmarkdown::metadata only holds the YAML
+#     header of the qmd file, so 'format' and 'img-bg' defined in _quarto.yml are missed. Thus,
+#     if a _quarto.yml sits next to the qmd file, add the keys that the header doesn't set (so the
+#     header takes precedence, e.g. a deck with format: gb-revealjs in a ucl project). Without a
+#     _quarto.yml (eg older decks), only the header is used (and parent folders are never searched)
 meta=rmarkdown::metadata
-if (file.exists("_quarto.yml")) meta=c(meta,yaml::read_yaml("_quarto.yml"))
+if (file.exists("_quarto.yml")) {
+  qy=yaml::read_yaml("_quarto.yml")
+  meta=c(meta,qy[setdiff(names(qy),names(meta))])
+}
 # NB: 'format' can be a string or a nested list (if format options are specified), so flatten it
 #     and check the format name (eg 'ucl-revealjs') or the theme (eg 'assets/ucl-new/theme.scss')
 fmt=unlist(meta[names(meta)=="format"])

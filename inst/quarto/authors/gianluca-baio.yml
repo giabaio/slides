@@ -1,4 +1,6 @@
-#' (Semi-)Fixed attributes (don't need to, but can change these)
+#' Author's details, loaded by each deck via 'metadata-files'. For a deck by another
+#' author (e.g. a guest lecture), copy this file (e.g. 'authors/another-author.yml'),
+#' change the values and load that file instead
 author:
   - name: "Gianluca Baio"
 institute:
@@ -34,16 +36,3 @@ orcid:
    show: false
    id: "0000-0003-4314-2570"
    icon: "[{{< fa brands orcid >}}]{style='color: var(--icon-orcid, currentColor); height: 0.8em'}"
-date-format: "D MMMM YYYY"
-
-#' Footer
-footer: |
-   &copy; {{< meta author >}} ({{< meta institute.abbr >}}) &nbsp; | &nbsp;
-      [{{< fa brands linkedin >}}](https://www.linkedin.com/in/{{< meta linkedin.handle >}}/){title='Follow me on LinkedIn'} &nbsp;
-      [{{< fa brands mastodon >}}](https://{{< meta mastodon.server >}}/@{{< meta mastodon.handle >}}){title='Follow me on Mastodon'} &nbsp;
-      [{{< fa brands github >}}](https://github.com/{{< meta github.1.handle >}}){title='Check out my repos'} &nbsp;
-      [{{< fa envelope >}}](mailto:{{< meta email.address >}}){title='Email me'} &nbsp;
-      [{{< fa brands firefox >}}]({{< meta url.1.link >}}){title='Visit my website'} &nbsp; | &nbsp;
-      {{< meta shorttitle-string >}} {{< meta shortconference-string >}} {{< meta shortdate >}} {{< meta slides-url >}}
-#' To add X to the footer (if 'x-twitter' is set above), add this line before the one with the email:
-#'    [{{< fa brands x-twitter >}}](https://x.com/{{< meta x-twitter.handle >}}){title='Follow me on X'} &nbsp;

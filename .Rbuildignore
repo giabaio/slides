@@ -4,3 +4,6 @@
 ^inst/quarto/gb-slides_files$
 ^inst/quarto/gb-slides\.html$
 ^inst/quarto/gb-slides\.pdf$
+^inst/quarto/template_files$
+^inst/quarto/_deck$
+^inst/quarto/_freeze$

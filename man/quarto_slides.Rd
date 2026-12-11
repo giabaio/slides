@@ -2,7 +2,7 @@
 % Please edit documentation in R/functions.R
 \name{quarto_slides}
 \alias{quarto_slides}
-\title{Create Quarto slides using a predefined template}
+\title{Create Quarto slides using a predefined template (deprecated)}
 \usage{
 quarto_slides(
   file_name,
@@ -12,37 +12,19 @@ quarto_slides(
 )
 }
 \arguments{
-\item{file_name}{The file name for your .qmd file (with or without ".qmd" at
-the end; the function takes care of that to avoid needing to remember
-whether to include it or not!)}
+\item{file_name}{The file name for the .qmd file}
 
-\item{directory}{The directory where the files should be created.
-Defaults to `here::here("slides")`. The code can handle different formats
-for this string. It could be a full absolute path, eg `~/Desktop/test`, or
-a relative path (eg `myslides`, which is then relative to the current
-working directory). It can contain a trailing `/` or not -- if needed it
-is added automatically to ensure all the relevant files can be copied
-over in the right path}
+\item{directory}{The directory where the project should be created}
 
-\item{assets}{A logical value to instruct R to also copy over the
-'assets' folder - if set to FALSE, it will not, which may be helpful
-when creating a single folder with several lecture slides and thus only the
-existing version of 'assets' may need to be kept in}
+\item{assets}{No longer used}
 
-\item{css}{A logical value to instruct R to also copy over the
-'css' folder - if set to FALSE, it will not, which may be helpful
-when creating a single folder with several lecture slides and thus only the
-existing version of 'assets' may need to be kept in}
+\item{css}{No longer used}
 }
 \description{
-Create Quarto slides from the template included in the package (themes
-`ucl`, `gb` and `bmhe`). This function is based heavily on Cara Thompson's
-package `samplespace` developed specifically for UCL Stats Science
-}
-\examples{
-\donttest{
-quarto_slides("test",directory=tempfile("slides-test"))
-}
+Deprecated: use \code{\link{make_slides}} instead. The arguments `assets`
+and `css` are no longer used, because each set of slides is now a
+separate project with its own folders (more decks can be added to the same
+project by copying its .qmd file)
 }
 \author{
 Cara Thompson, Gianluca Baio

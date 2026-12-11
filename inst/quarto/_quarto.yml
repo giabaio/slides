@@ -1,0 +1,72 @@
+#' Project-wide settings: everything here applies to all the decks (.qmd files) in
+#' this folder. Each deck only needs its own attributes (title, shorttitle...) and
+#' can override any of the values below. NB: keys holding a *list* (e.g. 'author'
+#' or 'filters') are concatenated rather than replaced; thus, set them in one place
+project:
+  type: default
+  #' The rendered slides (and the files they need) go in '_deck', which is the
+  #' folder to publish (e.g. with the 'publish-slides' script). The folders 'images'
+  #' and 'css' are copied there too ('_extensions' isn't needed by the slides)
+  output-dir: _deck
+  render:
+    - "*.qmd"
+    - "!assets/"
+  resources:
+    - images/
+    - css/
+    - "!_extensions/"
+
+#' Format. Here selects the style of the slides; other choices are 'gb-revealjs'
+#' and 'bmhe-revealjs' (a single deck can use a different one in its own yml)
+format:
+  ucl-revealjs
+#' Should the compiled images have a transparent background? (good for UCL2026 style)
+img-bg: true
+
+#' Only re-runs the R code of the decks that have changed
+execute:
+  freeze: auto
+
+#' Defaults for the attributes of the decks (can be overridden in each deck)
+subtitle: ""
+date: ""
+postit:
+   random-talks: true
+   social-media: true
+slidesurl:
+   show: false
+   url: "[https://gianluca.statistica.it/slides/XXX](https://gianluca.statistica.it/slides/XXX)"
+   size: "0.75em"
+decktape:
+   footer-size: "0.6em"
+chunks:
+   source-size:   # font size of the code (e.g. "1.2em"; default: "1.4em")
+   output-size:   # font size of the output (e.g. ".6em"; default: ".75em")
+   max-height:    # height cap of the chunk (e.g. "none" or "90vh"; default: "85vh")
+math-numbers-font: false
+thank-you:
+   show: true
+   file: reese
+bibliography: "/home/gianluca/Dropbox/Rstuff/Website/publications/mypubs.bib"
+date-format: "D MMMM YYYY"
+#' For a course: the webpage of the course, linked (home icon) at the end of the
+#' footer; see also 'assets/dropdown.yml' for a menu with links to all the decks
+# course-url: "https://..."
+
+#' Footer. The contact links ({{< meta linkedin-link >}} etc.) are made by the
+#' slides-meta filter from the author's file (in 'authors/') and are left out if
+#' the author doesn't have that field. 'dropdown' and 'course-link' are empty
+#' unless set up for a course (see 'assets/dropdown.yml' and 'course-url' above)
+footer: |
+   {{< meta dropdown >}}
+   &copy; {{< meta author >}} ({{< meta institute.abbr >}}) &nbsp; | &nbsp;
+   {{< meta linkedin-link >}} {{< meta mastodon-link >}} {{< meta x-twitter-link >}}
+   {{< meta github-link >}} {{< meta email-link >}} {{< meta url-link >}} | &nbsp;
+   {{< meta shorttitle-string >}} {{< meta shortconference-string >}} {{< meta shortdate >}} {{< meta slides-url >}} {{< meta course-link >}}
+
+#' Other settings
+filters:
+ - code-visibility
+ - math-numbers-text
+lightbox: auto
+from: markdown+emoji

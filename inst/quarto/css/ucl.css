@@ -1,0 +1,7 @@
+/* Colours for the dropdown menu (structure in dropdown.css) */
+:root {
+  --dropdown-bg: #ba82ff;
+  --dropdown-link: #361a54;
+  --dropdown-hover-bg: #361a54;
+  --dropdown-hover-link: #eedeff;
+}

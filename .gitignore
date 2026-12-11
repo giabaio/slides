@@ -4,3 +4,6 @@
 .Ruserdata
 /inst/quarto/.quarto/
 /inst/quarto/gb-slides_files/
+/inst/quarto/template_files/
+/inst/quarto/_deck/
+/inst/quarto/_freeze/

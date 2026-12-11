@@ -3,25 +3,41 @@
 The package creates templated `quarto` slides, to be rendered to `html` (via `reveal.js`). The `xaringan` templates included in previous versions (up to 0.8.0) have been removed.
 
 ## `quarto`
-Building on the work of Cara Thompson (for the package `samplespace`, which contains UCL Stats Science-themed slides), the template is based on `quarto` and `reveal.js` and it also uses the newest (2026) UCL official template. The way in which the slides are created is one and is based on the `slides` function `quarto_slides`. This takes as inputs the name of the file and the folder into which the presentation is to be saved.
+Building on the work of Cara Thompson (for the package `samplespace`, which contains UCL Stats Science-themed slides), the template is based on `quarto` and `reveal.js` and it also uses the newest (2026) UCL official template. The slides are created with the `slides` function `make_slides`, which takes as inputs the name of the `qmd` file and the folder in which the project is to be created, e.g.
 ```
-slides::quarto_slides(
+slides::make_slides(
    file_name="index",
    directory="myslides"
 )
 ```
+creates the folder `myslides` with the file `index.qmd`. The folder must not already contain a `_quarto.yml` or any `qmd` file, so that existing slides are never affected by the new project. The function `quarto_slides`, used in previous versions, is deprecated and simply calls `make_slides`.
+
+### Structure of the project
+Each set of slides is a `quarto` project, with the following files and folders:
+
+- `index.qmd` (or the name given in `file_name`): the slides, with only the attributes of the specific deck in its `yml`
+- `_quarto.yml`: the settings shared by all the decks in the folder (format, filters, footer and the defaults of the other attributes)
+- `authors/gianluca-baio.yml`: the details of the author, loaded by the deck via `metadata-files`
+- `assets/`, `css/`, `images/` and `_extensions/`: the files used by the themes
+- `publish-slides`: a script to copy the rendered slides to the folder from which they are published (see below)
+
+A single presentation is a project with one `qmd` file. For a course (or any set of linked presentations), more decks can be added to the same folder by copying the first `qmd` file and changing its attributes (see below for the dropdown menu linking all the decks). Any value set in `_quarto.yml` can be overridden in the `yml` of a specific deck (including the `format`, e.g. `format: gb-revealjs`). NB: when a key holds a *list* (e.g. `author` or `filters`), `quarto` concatenates the values rather than replacing them; thus, list-valued keys should be set in one place only.
 
 ### Settings for the `quarto` slides
-The `yml` for the slides `qmd` file contains a few different blocks.
+The settings are split into a few different blocks.
 
-1. Dynamic attributes. 
+1. Attributes of the deck (in the `yml` of the `qmd` file). 
 These are the data that define the specific presentation such as: 
    - `title` 
-   - `subtitle` (default at `""`; if present goes under the main title)
    - `shorttitle` (the text that goes into the footer) 
    - `date` (if `""` then today's date gets parsed and included in the title slides and in the footer; otherwise it must be an actual date, e.g. `2026-10-21`, because Quarto parses it: text such as "Term 2" would become 1 February 2001)
    - `conference` (a multi-item field, including details of the `name` of the conference, the `location` of the conference and the name of the `session`. Either of these can be left empty)
    - `shortconference` (a string with a shorter version of the conference name to go into the footer)
+   - `metadata-files` (the file with the details of the author, in `authors/`)
+
+2. Settings shared by all the decks (in `_quarto.yml`). Any of these can be overridden in a specific deck:
+   - `format` (the theme: `ucl-revealjs`, `gb-revealjs` or `bmhe-revealjs`)
+   - `subtitle` (default at `""`; if present goes under the main title)
    - `postit` (a multi-item field with values `random-talks` and `social-media`; if either is set to `true`, then the post-it is included in the title page)
    - `slidesurl` (a multi-item field with values `show` and `url`, a link to the page at which the slides are hosted/available. If `show: false`, then nothing appears in the footer)
    - `decktape` (a potentially multi-item field with values to format the resulting pdf file when passed through `decktape`. Currently, only `footer-size` is set to `"0.6em"`, which is the default relative font size of the text in the footer under `decktape` and then pdf. This has no effect whatsoever on the html version of the slides).
@@ -30,8 +46,11 @@ These are the data that define the specific presentation such as:
    - `thank-you` (a multi-item field with values `show` and the name of the `file` containing the thank-you `gif` or `mp4`. If `show` is `true` then shows the thank-you slide at the end of the presentation, according to the value of `file`, whose options are `reese`, `phoebe`, `michelle`, `ted`, `ita` and `joey` --- can add as many as needed...). If a `gif` file is too large, can use instead `MP4` format -- and can use the file `gif2mp4` to convert.
    - `img-bg` (a logical switch to instruct whether compiled images should have a transparent background -- specifically helpful for the `ucl` template)
    - `bibliography` (the full path to the file containing the `bib` file with the references to be used, if needed)
+   - `date-format` (the `quarto` command to format the way in which the date should appear)
+   - `footer` (the elements of the footer, see below)
+   - `execute: freeze: auto` (only the decks that have changed are re-run when the whole project is rendered)
    
-2. (Semi-)Fixed attributes (these don't *need* to, but can be changed). These are stored in `assets/author.yml`, loaded via `metadata-files`. The title slide and the footer build all the links from the fields below, so no markdown links need to be written. Each contact field has an `icon`, which is shown exactly as written (by default a fontawesome icon, coloured with the CSS variable `--icon-<name>` set by the theme)
+3. Details of the author (in `authors/gianluca-baio.yml`, loaded via `metadata-files`). For a deck by another author (e.g. a guest lecture), the file can be copied (e.g. to `authors/another-author.yml`), modified and loaded instead. The title slide and the footer build all the links from the fields below, so no markdown links need to be written. Each contact field has an `icon`, which is shown in the title slide exactly as written (by default a fontawesome icon, coloured with the CSS variable `--icon-<name>` set by the theme)
    - `author` (the name of the author, shown in the title slide and, via `{{< meta author >}}`, in the footer)
    - `institute` (with values `uni` (department and institution, shown in the title slide) and `abbr` (a short version, used in the footer via `{{< meta institute.abbr >}}`))
    - `email` (with values `address` and `icon`; the link is `mailto:<address>`)
@@ -41,22 +60,33 @@ These are the data that define the specific presentation such as:
    - `x-twitter` (with values `handle` (written without `@`) and `icon`; link `https://x.com/<handle>`)
    - `linkedin` (with values `handle` and `icon`; link `https://www.linkedin.com/in/<handle>/`)
    - `orcid` (with values `show` (default `false`), `id` and `icon`; link `https://orcid.org/<id>`)
-   - `date-format` (the `quarto` command to format the way in which the date should appear)
-   - `footer` (the elements of the footer, built from the fields above, e.g. `&copy; {{< meta author >}} ({{< meta institute.abbr >}})` or `https://{{< meta mastodon.server >}}/@{{< meta mastodon.handle >}}`)
 
-   NB: `url` and `github` must be written as lists (with the dash `-`), even with a single item: the footer uses the first one, e.g. `{{< meta url.1.link >}}` or `{{< meta github.1.handle >}}`. The social media fields are shown in the title slide in the order mastodon, x-twitter, linkedin (any of them can be left out). Multiple items in the same row of the title slide are separated by " | " (class `.contact-item` in `css/common.css`)
+   NB: `url` and `github` must be written as lists (with the dash `-`), even with a single item: the footer uses the first one. The social media fields are shown in the title slide in the order mastodon, x-twitter, linkedin (any of them can be left out). Multiple items in the same row of the title slide are separated by " | " (class `.contact-item` in `css/common.css`)
    
-3. Computed attributes (from other parts of the yml file)
+4. Computed attributes (from other parts of the yml file)
    - These are not written in the `yml`: they are computed automatically when the slides are rendered, by the `lua` filter `_extensions/slides-meta/slides-meta.lua`, which is run by all the themes (`ucl`, `gb` and `bmhe`). They are:
      - `date-as-string` (the date in long form, for the title slide, e.g. "11 December 2026")
      - `shortdate` (the date in short form, for the footer, e.g. "11 Dec 2026")
      - `shorttitle-string` and `shortconference-string` (`shorttitle` and `shortconference` followed by a separator, or empty if not given)
      - `slides-url` (the link to the slides, only if `slidesurl: show: true`)
-   - The footer itself is still assembled in the `yml` (in `assets/author.yml`) from these pieces, using `{{< meta ... >}}`, so its order and content are changed there
+     - `linkedin-link`, `mastodon-link`, `x-twitter-link`, `github-link`, `email-link` and `url-link` (the icons linking to the contact details of the author in the footer; each is empty if the author's file doesn't have that field)
+     - `course-link` and `dropdown` (empty unless set up for a course, see below)
+   - The footer itself is assembled in `_quarto.yml` from these pieces, using `{{< meta ... >}}`, so its order and content are changed there
    - Any of these fields can still be set by hand in the `yml` of a specific deck, in which case the computed value is not used. In particular, to show some text instead of the date, set `date-as-string` (e.g. `date-as-string: "Term 2"`): it is then also used in the footer, unless `shortdate` is set too
-   - The separator, the format of the dates and the text and icon before the link to the slides are set in the `SETTINGS` block at the top of `slides-meta.lua`
-   
-The rest of the `yml` defines the format of the `revealjs` slide. The `_extensions` folder contains a number of subfolders, each defining a specific theme: 
+   - The separator, the format of the dates, the text and icon before the link to the slides and the icons, links and text shown on hover of the contact links in the footer are set in the `SETTINGS` block at the top of `slides-meta.lua`
+
+### Courses
+A course is simply a project with several decks. Two optional elements link the decks together:
+
+- a dropdown menu in the footer, with links to all the decks: the list of decks is written in `assets/dropdown.yml`, which is then added to the `metadata-files` of each deck
+- a link (home icon) at the end of the footer to the webpage of the course, which is shown when `course-url` is set in `_quarto.yml`
+
+Both are left out of the footer when not set up, so nothing needs to change in the footer itself. The structure of the dropdown menu is in `css/dropdown.css` and its colours in `css/ucl.css`, `css/gb.css` and `css/bmhe.css`.
+
+### Publishing the slides
+Rendering the project (e.g. with `quarto render` in its folder, or rendering a deck from RStudio) puts the slides and all the files they need (the `html` files, the `*_files` folders, `images` and `css`) in the folder `_deck`, which is the one to publish. The script `publish-slides` (or the function `publish_slides`) copies the content of `_deck` to a target folder; if the project has a single deck, its `html` file is renamed `index.html` (with several decks, the names are kept, since the decks link to each other).
+
+The `format` selects one of the themes in the `_extensions` folder, which contains a number of subfolders, each defining a specific theme: 
 
 - `gb` (old UCL template)
 - `ucl` (current UCL theme)
