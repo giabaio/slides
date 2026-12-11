@@ -33,6 +33,7 @@ math-numbers-font: false
 thank-you: 
    show: true
    file: reese
+img-bg: true      # if true, the ggplot panel stays white (only for UCL theme) 
 bibliography: "/home/gianluca/Dropbox/Rstuff/Website/publications/mypubs.bib"
 
 #' Other settings
@@ -40,7 +41,6 @@ filters:
  - code-visibility
  - math-numbers-text
 lightbox: auto
-img-bg: true
 from: markdown+emoji
 ---
 
