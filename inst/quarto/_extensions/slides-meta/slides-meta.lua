@@ -15,10 +15,15 @@ Fields created:
   - slides-url              " | (i) Slides available at <url>" (only if slidesurl.show: true)
 
 Each field is only created if it isn't already in the YAML; thus, any of them
-can still be set by hand in a specific deck (e.g. date-as-string: "Autumn term").
+can still be set by hand in a specific deck.
 
 The date is taken from 'date' in the YAML: if empty, today's date is used;
 otherwise it can be given as e.g. 2026-10-21 or "21 October 2026".
+
+NB: 'date' must be an actual date, because Quarto parses it before this filter
+    runs (e.g. "Term 2" becomes 1 February 2001). To show some text instead,
+    set 'date-as-string' (e.g. date-as-string: "Term 2"): it is then used in
+    the footer too, unless 'shortdate' is also set.
 
 NB: This runs before Quarto's own filters, so '{{< meta shortdate >}}' etc. in
     the footer already see the values computed here.
@@ -96,7 +101,8 @@ local function format_date(d)
       end
     end
   end
-  -- Anything else (e.g. "Autumn term"): used as it is
+  -- Anything else: used as it is (in practice Quarto has already turned it
+  -- into a date or "Invalid Date"; see the NB at the top)
   if not day then return d, d end
 
   -- Formats the date with the formats set in SETTINGS (midday avoids any
@@ -115,13 +121,15 @@ end
 -- This is the function that pandoc runs on the metadata of the document
 function Meta(meta)
 
-  -- 1. Dates (long form for the title slide, short form for the footer)
+  -- 1. Dates (long form for the title slide, short form for the footer).
+  --    If 'date-as-string' is set by hand, it is also used for 'shortdate'
   local long, short = format_date(is_empty(meta.date) and "" or stringify(meta.date))
-  if is_empty(meta["date-as-string"]) then
+  local by_hand = not is_empty(meta["date-as-string"])
+  if not by_hand then
     meta["date-as-string"] = pandoc.MetaInlines(md(long))
   end
   if is_empty(meta.shortdate) then
-    meta.shortdate = pandoc.MetaInlines(md(short))
+    meta.shortdate = by_hand and meta["date-as-string"] or pandoc.MetaInlines(md(short))
   end
 
   -- 2. Short title and short conference, each followed by the separator

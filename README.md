@@ -19,7 +19,7 @@ These are the data that define the specific presentation such as:
    - `title` 
    - `subtitle` (default at `""`; if present goes under the main title)
    - `shorttitle` (the text that goes into the footer) 
-   - `date` (if `""` then today's date gets parsed and included in the title slides and in the footer)
+   - `date` (if `""` then today's date gets parsed and included in the title slides and in the footer; otherwise it must be an actual date, e.g. `2026-10-21`, because Quarto parses it: text such as "Term 2" would become 1 February 2001)
    - `conference` (a multi-item field, including details of the `name` of the conference, the `location` of the conference and the name of the `session`. Either of these can be left empty)
    - `shortconference` (a string with a shorter version of the conference name to go into the footer)
    - `postit` (a multi-item field with values `random-talks` and `social-media`; if either is set to `true`, then the post-it is included in the title page)
@@ -53,7 +53,7 @@ These are the data that define the specific presentation such as:
      - `shorttitle-string` and `shortconference-string` (`shorttitle` and `shortconference` followed by a separator, or empty if not given)
      - `slides-url` (the link to the slides, only if `slidesurl: show: true`)
    - The footer itself is still assembled in the `yml` (in `assets/author.yml`) from these pieces, using `{{< meta ... >}}`, so its order and content are changed there
-   - Any of these fields can still be set by hand in the `yml` of a specific deck (e.g. `date-as-string: "Autumn term"`), in which case the computed value is not used. However, a text including a number will not be parsed correctly (e.g. "Term 2" will discard the word "Term" and use the "2" to mean "February"), so acre is needed in that case
+   - Any of these fields can still be set by hand in the `yml` of a specific deck, in which case the computed value is not used. In particular, to show some text instead of the date, set `date-as-string` (e.g. `date-as-string: "Term 2"`): it is then also used in the footer, unless `shortdate` is set too
    - The separator, the format of the dates and the text and icon before the link to the slides are set in the `SETTINGS` block at the top of `slides-meta.lua`
    
 The rest of the `yml` defines the format of the `revealjs` slide. The `_extensions` folder contains a number of subfolders, each defining a specific theme: 
