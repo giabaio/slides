@@ -4,11 +4,7 @@ author:
 institute:
    uni: "Department of Statistical Science &nbsp; | &nbsp; University College London"
    abbr: "UCL"
-#' Contact details. The title slide (and the footer) build the links from these fields,
-#' so there is no need to write markdown links. Each field has an 'icon', which is shown as it is
-#' (the colours --icon-<name> are set in the theme)
-#' NB: 'url' and 'github' are lists (with the dash '-'), even with a single item: the footer
-#'     uses the first one, e.g. {{< meta url.1.link >}}
+#' Contact details
 email:
    address: "g.baio@ucl.ac.uk"
    icon: "[{{< fa envelope >}}]{style='color: var(--icon-email, currentColor); height: 0.8em'}"
@@ -17,33 +13,30 @@ url:
     icon: "[{{< fa globe >}}]{style='color: var(--icon-web, currentColor); height: 0.8em'}"
   - link: "https://egon.stats.ucl.ac.uk/research/statistics-health-economics"
     icon: "[{{< fa globe >}}]{style='color: var(--icon-web, currentColor); height: 0.8em'}"
-#' GitHub: the link is https://github.com/<handle>
+#' GitHub
 github:
   - handle: "giabaio"
     icon: "[{{< fa brands github >}}]{style='color: var(--icon-github, currentColor); height: 0.8em'}"
   - handle: "StatisticsHealthEconomics"
     icon: "[{{< fa brands github >}}]{style='color: var(--icon-github, currentColor); height: 0.8em'}"
-#' Social media (shown in this order in the title slide: mastodon, x-twitter, linkedin)
-#' Mastodon: shown as @<handle>@<server>, with link https://<server>/@<handle> (write both without '@')
+#' Social media
 mastodon:
    handle: "gianlubaio"
    server: "mas.to"
    icon: "[{{< fa brands mastodon >}}]{style='color: var(--icon-mastodon, currentColor); height: 0.8em'}"
-#' X: shown as @<handle>, with link https://x.com/<handle> (write the handle without '@')
 # x-twitter:
 #    handle: "gianlubaio"
 #    icon: "[{{< fa brands square-x-twitter >}}]{style='color: var(--icon-x-twitter, currentColor); height: 0.8em'}"
-#' LinkedIn: link https://www.linkedin.com/in/<handle>/
 linkedin:
    handle: "gianluca-baio"
    icon: "[{{< fa brands linkedin >}}]{style='color: var(--icon-linkedin, currentColor); height: 0.8em'}"
-#' ORCID: link https://orcid.org/<id>, shown only if show: true
 orcid:
    show: false
    id: "0000-0003-4314-2570"
    icon: "[{{< fa brands orcid >}}]{style='color: var(--icon-orcid, currentColor); height: 0.8em'}"
 date-format: "D MMMM YYYY"
-#' Here defines the elements of the footer. May want to change the various elements
+
+#' Footer
 footer: |
    &copy; {{< meta author >}} ({{< meta institute.abbr >}}) &nbsp; | &nbsp;
       [{{< fa brands linkedin >}}](https://www.linkedin.com/in/{{< meta linkedin.handle >}}/){title='Follow me on LinkedIn'} &nbsp;
