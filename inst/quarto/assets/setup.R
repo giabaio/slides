@@ -36,7 +36,7 @@ ucl_pal=function(n) {
 theme_ucl=function(ignore_panel=TRUE,legend_pos=NULL) {
   # Determine legend background fill based on position
   leg_fill=if (identical(legend_pos,"inside")) "transparent" else "#fafafa"
-  
+
   th=theme_bw() +
     theme(
       plot.background=element_rect(fill="#fafafa",colour=NA),
@@ -47,15 +47,15 @@ theme_ucl=function(ignore_panel=TRUE,legend_pos=NULL) {
       palette.colour.continuous=c("#5487ff","#002ea6"),
       palette.fill.continuous=c("#5487ff","#002ea6")
     )
-  
+
   if (!ignore_panel) {
     th=th + theme(panel.background=element_rect(fill="#fafafa",colour=NA))
   }
-  
+
   if (!is.null(legend_pos)) {
     th=th + theme(legend.position=legend_pos)
   }
-  
+
   th
 }
 
@@ -127,25 +127,20 @@ knitr::opts_chunk$set(
   fig.width=7,fig.height=5,out.width="55%",fig.align="center"
 )
 
-# Additional graphical instructions to add to the normal ./assets/setup.R *only* if the style chosen in ucl-revealjs
-# NB: In a Quarto project (as created by make_slides), rmarkdown::metadata only holds the YAML
-#     header of the qmd file, so 'format' and 'img-bg' defined in _quarto.yml are missed. Thus,
-#     if a _quarto.yml sits next to the qmd file, add the keys that the header doesn't set (so the
-#     header takes precedence, e.g. a deck with format: gb-revealjs in a ucl project). Without a
-#     _quarto.yml (eg older decks), only the header is used (and parent folders are never searched)
+# Additional graphical instructions *only* if the style chosen is ucl-revealjs
+# NB: rmarkdown::metadata only holds the YAML header of the qmd file, so 'format' and 'img-bg'
+#     set in _quarto.yml are missed. Thus, add the keys of _quarto.yml that the header doesn't
+#     set (so the header takes precedence, e.g. a deck with format: gb-revealjs in a ucl project)
 meta=rmarkdown::metadata
 if (file.exists("_quarto.yml")) {
   qy=yaml::read_yaml("_quarto.yml")
   meta=c(meta,qy[setdiff(names(qy),names(meta))])
 }
-# NB: 'format' can be a string or a nested list (if format options are specified), so flatten it
-#     and check the format name (eg 'ucl-revealjs') or the theme (eg 'assets/ucl-new/theme.scss')
-fmt=unlist(meta[names(meta)=="format"])
-is_ucl=any(grepl("^ucl-(revealjs|beamer)$",fmt)) ||
-  any(grepl("ucl-(revealjs|beamer)",names(fmt))) ||
-  any(grepl("ucl",fmt[grepl("theme",names(fmt))]))
+# NB: 'format' is either a string (e.g. 'ucl-revealjs') or, if format options are given, a list
+#     named after the format; thus, check both the value and the names
+is_ucl=any(c(meta$format,names(meta$format))=="ucl-revealjs")
 if (is_ucl) {
-  
+
   # The palette.* theme elements only exist from ggplot2 4.0.0
   if (utils::packageVersion("ggplot2")<"4.0.0") {
     stop("The UCL theme needs ggplot2 >= 4.0.0")
@@ -154,19 +149,19 @@ if (is_ucl) {
   # Make the UCL ggplot theme the default for every plot
   # NB: isFALSE means a missing 'img-bg' in the YAML defaults to ignore_panel=TRUE (rather than crashing)
   theme_set(theme_ucl(ignore_panel=!isFALSE(meta$`img-bg`)))
-  
+
   # Ordered factors: not covered by the theme palettes (as far as I know), so use the (undocumented) options
   options(
     ggplot2.ordinal.colour=function(...) scale_colour_discrete(palette=ucl_pal,...),
     ggplot2.ordinal.fill=function(...) scale_fill_discrete(palette=ucl_pal,...)
   )
-  
+
   # Removes background for base graphs
   knitr::opts_chunk$set(
     dev="png",
     dev.args=list(bg="#fafafa")
   )
-  
+
   # Removes background for tikz images
   knitr::opts_hooks$set(engine=function(options) {
     if (identical(options$engine,"tikz") && !knitr::is_latex_output()) {
