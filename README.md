@@ -53,7 +53,7 @@ These are the data that define the specific presentation such as:
      - `shorttitle-string` and `shortconference-string` (`shorttitle` and `shortconference` followed by a separator, or empty if not given)
      - `slides-url` (the link to the slides, only if `slidesurl: show: true`)
    - The footer itself is still assembled in the `yml` (in `assets/author.yml`) from these pieces, using `{{< meta ... >}}`, so its order and content are changed there
-   - Any of these fields can still be set by hand in the `yml` of a specific deck (e.g. `date-as-string: "Autumn term"`), in which case the computed value is not used
+   - Any of these fields can still be set by hand in the `yml` of a specific deck (e.g. `date-as-string: "Autumn term"`), in which case the computed value is not used. However, a text including a number will not be parsed correctly (e.g. "Term 2" will discard the word "Term" and use the "2" to mean "February"), so acre is needed in that case
    - The separator, the format of the dates and the text and icon before the link to the slides are set in the `SETTINGS` block at the top of `slides-meta.lua`
    
 The rest of the `yml` defines the format of the `revealjs` slide. The `_extensions` folder contains a number of subfolders, each defining a specific theme: 
