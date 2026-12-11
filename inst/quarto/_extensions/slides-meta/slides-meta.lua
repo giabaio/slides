@@ -1,48 +1,92 @@
 --[[
-slides-meta.lua: computes the "derived" metadata fields used by the title slide
-and the footer, so they don't need to be written (as inline R code) in the YAML
+slides-meta.lua
 
-Fields created (only if not already set in the YAML, so they can still be
-overridden by hand):
-  - date-as-string          the date in long form, e.g. "11 December 2026"
-  - shortdate               the date in short form, e.g. "11 Dec 2026"
-  - shorttitle-string       "<shorttitle> | "      (empty if no shorttitle)
-  - shortconference-string  "<shortconference> | " (empty if no shortconference)
+Computes the "derived" metadata fields used by the title slide and the footer,
+so that they don't need to be written (as inline R code) in the YAML of each
+deck. The footer itself is still assembled in the YAML (e.g. 'assets/author.yml'
+or '_quarto.yml') from these pieces, using '{{< meta ... >}}'; thus, the order
+and content of the footer are changed there, not here.
+
+Fields created:
+  - date-as-string          the date in long form (title slide), e.g. "11 December 2026"
+  - shortdate               the date in short form (footer), e.g. "11 Dec 2026"
+  - shorttitle-string       "<shorttitle> | "      (empty if there's no shorttitle)
+  - shortconference-string  "<shortconference> | " (empty if there's no shortconference)
   - slides-url              " | (i) Slides available at <url>" (only if slidesurl.show: true)
 
-The date is taken from 'date' in the YAML: empty means today; otherwise either
-ISO (2026-10-21) or long form ("21 October 2026"). Anything else is used as is.
+Each field is only created if it isn't already in the YAML; thus, any of them
+can still be set by hand in a specific deck (e.g. date-as-string: "Autumn term").
+
+The date is taken from 'date' in the YAML: if empty, today's date is used;
+otherwise it can be given as e.g. 2026-10-21 or "21 October 2026".
 
 NB: This runs before Quarto's own filters, so '{{< meta shortdate >}}' etc. in
-    the footer see the values set here
+    the footer already see the values computed here.
 --]]
 
+
+-- ============================== SETTINGS ==================================
+-- These are the only things that should need changing
+
+-- Separator placed after the short title and short conference (and before the
+-- link to the slides). Written in markdown, as it would be in the YAML
+local separator = "&nbsp; | &nbsp;"
+
+-- Formats of the dates, using the same codes as R's format():
+--   %d day (01-31), %B full month name, %b abbreviated month name,
+--   %m month as a number (01-12), %Y year (4 digits), %y year (2 digits)
+local long_date_format = "%d %B %Y"     -- e.g. 11 December 2026 (title slide)
+local short_date_format = "%d %b %Y"    -- e.g. 11 Dec 2026 (footer)
+
+-- If true, removes the leading zero from days 1-9 (e.g. "1 December" rather
+-- than "01 December")
+local drop_leading_zero = true
+
+-- Text and icon placed before the link to the slides (slidesurl.url).
+-- The icon is a fontawesome name, as in {{< fa circle-info >}}; set the group
+-- to "brands" for brand icons (e.g. github) or url_icon = "" for no icon
+local url_label = "Slides available at"
+local url_icon = "circle-info"
+local url_icon_group = "solid"
+-- ===========================================================================
+
+
+-- Converts a field from the YAML into plain text
 local stringify = pandoc.utils.stringify
 
+-- Month names, used to read dates written as e.g. "21 October 2026" (this is
+-- also how Quarto passes on the date when 'date-format' is set in the YAML)
 local months = {"January","February","March","April","May","June","July",
                 "August","September","October","November","December"}
 
--- TRUE if the field is missing or empty
+-- TRUE if a field is missing from the YAML or is empty
 local function is_empty(x)
   return x == nil or stringify(x) == ""
 end
 
--- Inlines for " | " with non-breaking spaces (as '&nbsp; | &nbsp;' in markdown)
-local function separator()
-  return {pandoc.Str("\u{a0}"), pandoc.Space(), pandoc.Str("|"), pandoc.Space(), pandoc.Str("\u{a0}")}
+-- Converts a piece of markdown text (e.g. the separator) into the format that
+-- pandoc uses inside the document (a list of "inlines")
+local function md(text)
+  local doc = pandoc.read(text, "markdown")
+  if #doc.blocks == 0 then return pandoc.Inlines{} end
+  return doc.blocks[1].content
 end
 
--- Returns the long and short form of the date
+-- Reads the date from the YAML and returns it in the long and short formats.
+-- 'd' is the date as text ("" means today)
 local function format_date(d)
   local day, month, year
   if d == "" then
+    -- No date given: use today
     local t = os.date("*t")
     day, month, year = t.day, t.month, t.year
   else
+    -- Date given as e.g. 2026-10-21
     local y, m, dd = d:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)")
     if y then
       day, month, year = tonumber(dd), tonumber(m), tonumber(y)
     else
+      -- Date given as e.g. "21 October 2026" (or "21 Oct 2026")
       local dd2, mname, y2 = d:match("^(%d+)%s+(%a+)%s+(%d%d%d%d)$")
       if dd2 then
         for i, name in ipairs(months) do
@@ -52,18 +96,36 @@ local function format_date(d)
       end
     end
   end
+  -- Anything else (e.g. "Autumn term"): used as it is
   if not day then return d, d end
-  return string.format("%d %s %d", day, months[month], year),
-         string.format("%d %s %d", day, months[month]:sub(1, 3), year)
+
+  -- Formats the date with the formats set in SETTINGS (midday avoids any
+  -- issue with time zones or daylight saving)
+  local t = os.time({year = year, month = month, day = day, hour = 12})
+  local function fmt(f)
+    local s = os.date(f, t)
+    if drop_leading_zero then
+      s = s:gsub("^0(%d)", "%1"):gsub("(%s)0(%d)", "%1%2")
+    end
+    return s
+  end
+  return fmt(long_date_format), fmt(short_date_format)
 end
 
+-- This is the function that pandoc runs on the metadata of the document
 function Meta(meta)
-  -- Dates
-  local long, short = format_date(is_empty(meta.date) and "" or stringify(meta.date))
-  if is_empty(meta["date-as-string"]) then meta["date-as-string"] = pandoc.MetaInlines{pandoc.Str(long)} end
-  if is_empty(meta.shortdate) then meta.shortdate = pandoc.MetaInlines{pandoc.Str(short)} end
 
-  -- Short title and short conference, each followed by the separator
+  -- 1. Dates (long form for the title slide, short form for the footer)
+  local long, short = format_date(is_empty(meta.date) and "" or stringify(meta.date))
+  if is_empty(meta["date-as-string"]) then
+    meta["date-as-string"] = pandoc.MetaInlines(md(long))
+  end
+  if is_empty(meta.shortdate) then
+    meta.shortdate = pandoc.MetaInlines(md(short))
+  end
+
+  -- 2. Short title and short conference, each followed by the separator
+  --    (left empty if the corresponding field isn't in the YAML)
   for _, key in ipairs({"shorttitle", "shortconference"}) do
     local target = key .. "-string"
     if is_empty(meta[target]) then
@@ -72,27 +134,37 @@ function Meta(meta)
       else
         local inl = pandoc.Inlines(meta[key])
         inl:insert(pandoc.Space())
-        inl:extend(separator())
+        inl:extend(md(separator))
         meta[target] = pandoc.MetaInlines(inl)
       end
     end
   end
 
-  -- Link to the online slides
+  -- 3. Link to the online slides (only if slidesurl.show is true in the YAML)
   if is_empty(meta["slides-url"]) then
     local su = meta.slidesurl
     if su and su.show == true and not is_empty(su.url) then
-      -- Same icon that {{< fa circle-info >}} would produce (the fontawesome css is
-      -- loaded by the fa shortcodes used in the footer and title slide)
-      local content = pandoc.Inlines{pandoc.RawInline("html", '<i class="fa-solid fa-circle-info" aria-hidden="true"></i>'),
-                                     pandoc.Space(), pandoc.Str("Slides"), pandoc.Space(),
-                                     pandoc.Str("available"), pandoc.Space(), pandoc.Str("at"), pandoc.Space()}
+      local content = pandoc.Inlines{}
+      -- The icon: the same html that {{< fa ... >}} produces (the fontawesome
+      -- css is already loaded by the fa shortcodes in the footer and title slide)
+      if url_icon ~= "" then
+        content:insert(pandoc.RawInline("html",
+          '<i class="fa-' .. url_icon_group .. ' fa-' .. url_icon .. '" aria-hidden="true"></i>'))
+        content:insert(pandoc.Space())
+      end
+      -- The text and then the link itself
+      content:extend(md(url_label))
+      content:insert(pandoc.Space())
       content:extend(pandoc.Inlines(su.url))
+      -- Font size from slidesurl.size (if given)
       local attr = {}
-      if not is_empty(su.size) then attr = {style = "font-size:" .. stringify(su.size) .. ";"} end
-      local inl = separator()
-      table.insert(inl, pandoc.Space())
-      table.insert(inl, pandoc.Span(content, attr))
+      if not is_empty(su.size) then
+        attr = {style = "font-size:" .. stringify(su.size) .. ";"}
+      end
+      -- Separator, then the whole thing wrapped in a span with that font size
+      local inl = pandoc.Inlines(md(separator))
+      inl:insert(pandoc.Space())
+      inl:insert(pandoc.Span(content, attr))
       meta["slides-url"] = pandoc.MetaInlines(inl)
     else
       meta["slides-url"] = pandoc.MetaInlines{}
