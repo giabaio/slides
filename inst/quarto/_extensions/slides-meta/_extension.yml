@@ -1,0 +1,7 @@
+title: slides-meta
+description: Computes the derived metadata (dates, footer strings) used by the ucl, gb and bmhe templates
+author: Gianluca Baio
+version: 1.0.0
+contributes:
+  filters:
+    - slides-meta.lua

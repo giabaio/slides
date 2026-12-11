@@ -5,6 +5,10 @@ version: 1.0.0
 contributes:
   formats:
     revealjs:
+      # Computes date-as-string, shortdate, shorttitle-string, shortconference-string
+      # and slides-url (used by the title slide and the footer)
+      filters:
+          - ../slides-meta/slides-meta.lua
       css:
           - ./css/fonts.css
           - ./css/common.css
