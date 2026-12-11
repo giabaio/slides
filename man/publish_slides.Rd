@@ -4,15 +4,20 @@
 \alias{publish_slides}
 \title{Publish the slides onto a specific folder}
 \usage{
-publish_slides(target)
+publish_slides(target, deck = "_deck")
 }
 \arguments{
-\item{target}{The path to the folder in which the relevant files and folders
-should be copied.}
+\item{target}{The path to the folder in which the slides should be copied}
+
+\item{deck}{The folder with the rendered slides (default "_deck", as set in
+`_quarto.yml`)}
 }
 \description{
-Copies the relevant files/folders onto a specific target, which is used to
-publish the slides online
+Copies the rendered slides onto a specific target, which is used to publish
+the slides online. Rendering the project (e.g. with `quarto render` in its
+folder) puts the slides and all the files they need in the folder `_deck`,
+whose content is copied to `target`. If the project has a single deck, its
+html file is renamed `index.html` in `target`
 }
 \examples{
 \dontrun{

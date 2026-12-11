@@ -1,0 +1,5 @@
+/* Colours for the dropdown menu (structure in dropdown.css) */
+/* NB: the other colours are the same as the defaults in common.css, so only the width is needed */
+:root {
+  --dropdown-min-width: 140px;
+}

@@ -18,37 +18,35 @@ sftext=function(x) {
   paste0("\\style{font-family:inherit;}{\\text{",x,"}}")
 }
 
-#' Create Quarto slides using a predefined template
+#' Create a new Quarto slides project using a predefined template
 #'
-#' Create Quarto slides from the template included in the package (themes
-#' `ucl`, `gb` and `bmhe`). This function is based heavily on Cara Thompson's
-#' package `samplespace` developed specifically for UCL Stats Science
+#' Creates a new folder with a Quarto project for slides from the template
+#' included in the package (themes `ucl`, `gb` and `bmhe`). The settings shared
+#' by all the decks are in `_quarto.yml`, the author's details in `authors/`
+#' and the attributes of the specific deck (title, date, conference...) in the
+#' `.qmd` file. A single presentation is a project with one `.qmd` file; for a
+#' course (or any set of linked decks), more `.qmd` files can be added to the
+#' same folder by copying the first one (see also `assets/dropdown.yml`).
+#' This function is based heavily on Cara Thompson's package `samplespace`
+#' developed specifically for UCL Stats Science
 #'
-#' @param file_name The file name for your .qmd file (with or without ".qmd" at
+#' @param file_name The file name for the .qmd file (with or without ".qmd" at
 #' the end; the function takes care of that to avoid needing to remember
-#' whether to include it or not!)
-#' @param directory The directory where the files should be created.
+#' whether to include it or not!). Default to "index"
+#' @param directory The directory where the project should be created.
 #' Defaults to `here::here("slides")`. The code can handle different formats
 #' for this string. It could be a full absolute path, eg `~/Desktop/test`, or
 #' a relative path (eg `myslides`, which is then relative to the current
-#' working directory). It can contain a trailing `/` or not -- if needed it
-#' is added automatically to ensure all the relevant files can be copied
-#' over in the right path
-#' @param assets A logical value to instruct R to also copy over the
-#' 'assets' folder - if set to FALSE, it will not, which may be helpful
-#' when creating a single folder with several lecture slides and thus only the
-#' existing version of 'assets' may need to be kept in
-#' @param css A logical value to instruct R to also copy over the
-#' 'css' folder - if set to FALSE, it will not, which may be helpful
-#' when creating a single folder with several lecture slides and thus only the
-#' existing version of 'assets' may need to be kept in
+#' working directory). It can contain a trailing `/` or not. The directory
+#' must not already contain a `_quarto.yml` or any `.qmd` file, so that
+#' existing slides are never affected by the settings of the new project
 #' @author Cara Thompson, Gianluca Baio
 #' @export
 #' @examples
 #' \donttest{
-#' quarto_slides("test",directory=tempfile("slides-test"))
+#' make_slides("index",directory=tempfile("slides-test"))
 #' }
-quarto_slides=function(file_name,directory=here::here("slides"),assets=TRUE,css=TRUE) {
+make_slides=function(file_name="index",directory=here::here("slides")) {
   # Remove the .qmd ending if it was provided
   file_name=gsub(".qmd","",file_name,fixed=TRUE)
   if (!dir.exists(directory)) {
@@ -57,50 +55,77 @@ quarto_slides=function(file_name,directory=here::here("slides"),assets=TRUE,css=
   # First normalises the path to the directory
   directory=normalizePath(directory)
 
-  # NB: file.path (not here::here, which would prepend the project root to an absolute path)
-  if (file.exists(file.path(directory,paste0(file_name,".qmd")))) {
-    # Prompt to choose a different file name!
+  # Never creates a project in a folder that already has one or that already contains
+  # slides (which would otherwise inherit the settings in the new '_quarto.yml')
+  existing=c(
+    list.files(directory,pattern="^_quarto\\.yml$"),
+    list.files(directory,pattern="\\.qmd$")
+  )
+  if (length(existing)>0) {
     stop(
-      "*** ",file.path(directory,paste0(file_name,".qmd")),
-      " already exists! ***\n          \nI won't overwrite your existing file. \nPlease choose a different directory or file name for your new slides (or delete/rename the existing file). "
+      "*** ",directory," already contains ",paste(existing,collapse=", ")," ***\n          \n",
+      "I won't create a new project there. Please choose a different directory. ",
+      "To add a deck to an existing project, copy one of its .qmd files (and change its attributes)."
     )
   }
 
   template=system.file("quarto",package="slides")
 
-  # Main files (template qmd, Rproj and the 'publish-slides' script)
+  # Main files (project settings, Rproj and the 'publish-slides' script) and the template qmd
   file.copy(
-    from=file.path(template,c("gb-slides.qmd","slides.Rproj","publish-slides")),
+    from=file.path(template,c("_quarto.yml","slides.Rproj","publish-slides")),
     to=directory
   )
-  file.rename(file.path(directory,"gb-slides.qmd"),file.path(directory,paste0(file_name,".qmd")))
+  file.copy(
+    from=file.path(template,"template.qmd"),
+    to=file.path(directory,paste0(file_name,".qmd"))
+  )
 
-  # Images (also used by the themes, via '$img-path' in the .scss files)
-  file.copy(from=file.path(template,"images"),to=directory,recursive=TRUE)
-
-  # Quarto extensions (themes and filters)
-  file.copy(from=file.path(template,"_extensions"),to=directory,recursive=TRUE)
+  # Folders: images (also used by the themes, via '$img-path' in the .scss files), quarto
+  # extensions (themes and filters), authors' details, assets and css
+  for (f in c("images","_extensions","authors","assets","css")) {
+    file.copy(from=file.path(template,f),to=directory,recursive=TRUE)
+  }
   # The fontawesome extension is zipped in the package because some of its
   # file paths are longer than the 100 bytes allowed in a portable tarball
   utils::unzip(file.path(template,"fontawesome.zip"),exdir=directory)
 
-  if (assets) {
-    file.copy(from=file.path(template,"assets"),to=directory,recursive=TRUE)
-  }
-  if (css) {
-    file.copy(from=file.path(template,"css"),to=directory,recursive=TRUE)
-  }
   invisible(file.path(directory,paste0(file_name,".qmd")))
+}
+
+#' Create Quarto slides using a predefined template (deprecated)
+#'
+#' Deprecated: use \code{\link{make_slides}} instead. The arguments `assets`
+#' and `css` are no longer used, because each set of slides is now a
+#' separate project with its own folders (more decks can be added to the same
+#' project by copying its .qmd file)
+#'
+#' @param file_name The file name for the .qmd file
+#' @param directory The directory where the project should be created
+#' @param assets No longer used
+#' @param css No longer used
+#' @author Cara Thompson, Gianluca Baio
+#' @export
+quarto_slides=function(file_name,directory=here::here("slides"),assets=TRUE,css=TRUE) {
+  .Deprecated("make_slides",package="slides")
+  if (!isTRUE(assets) || !isTRUE(css)) {
+    warning("'assets' and 'css' are no longer used: the whole project is always created.")
+  }
+  make_slides(file_name=file_name,directory=directory)
 }
 
 
 #' Publish the slides onto a specific folder
 #'
-#' Copies the relevant files/folders onto a specific target, which is used to
-#' publish the slides online
+#' Copies the rendered slides onto a specific target, which is used to publish
+#' the slides online. Rendering the project (e.g. with `quarto render` in its
+#' folder) puts the slides and all the files they need in the folder `_deck`,
+#' whose content is copied to `target`. If the project has a single deck, its
+#' html file is renamed `index.html` in `target`
 #'
-#' @param target The path to the folder in which the relevant files and folders
-#' should be copied.
+#' @param target The path to the folder in which the slides should be copied
+#' @param deck The folder with the rendered slides (default "_deck", as set in
+#' `_quarto.yml`)
 #' @author Gianluca Baio
 #' @export
 #' @examples
@@ -108,45 +133,34 @@ quarto_slides=function(file_name,directory=here::here("slides"),assets=TRUE,css=
 #' publish_slides("~/Desktop/test")
 #' }
 #'
-publish_slides <- function(target) {
+publish_slides=function(target,deck="_deck") {
+  if (!dir.exists(deck)) {
+    stop("There is no '",deck,"' folder here: render the project first (e.g. 'quarto render').")
+  }
   # Create target directory if it doesn't exist
   if (!dir.exists(target)) {
-    dir.create(target, recursive = TRUE)
+    dir.create(target,recursive=TRUE)
   }
 
-  # Find the base name by looking for *_files
-  files_in_dir <- list.files(".")
-  files_dir_match <- grep("_files$", files_in_dir, value = TRUE)
-  base_name <- sub("_files$", "", files_dir_match[1])
-
-  # Files/folders to copy (matching your bash script: html, _files, images, css)
-  files_to_copy <- c(
-    paste0(base_name, ".html"),
-    paste0(base_name, "_files"),
-    "images",
-    "css"
-  )
-
-  # Filter to only copy items that actually exist in the current folder
-  files_to_copy <- files_to_copy[files_to_copy %in% files_in_dir]
-
-  # Copy files/folders to target
+  # Copy the whole content of the rendered folder to the target
   file.copy(
-    from = files_to_copy,
-    to = target,
-    recursive = TRUE,
-    overwrite = TRUE
+    from=list.files(deck,full.names=TRUE,all.files=TRUE,no..=TRUE),
+    to=target,
+    recursive=TRUE,
+    overwrite=TRUE
   )
 
-  # Conditionally rename the html file to index.html if basename != "index"
-  if (base_name != "index") {
+  # A single deck: rename its html file to index.html (with several decks, eg a course,
+  # the names are kept, as the decks link to each other)
+  html=list.files(deck,pattern="\\.html$")
+  if (length(html)==1 && html!="index.html") {
     file.rename(
-      from = file.path(target, paste0(base_name, ".html")),
-      to = file.path(target, "index.html")
+      from=file.path(target,html),
+      to=file.path(target,"index.html")
     )
   }
+  invisible(target)
 }
-
 
 
 #' Prints the revealjs slides to pdf using decktape

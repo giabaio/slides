@@ -1,0 +1,49 @@
+/* Dropdown menu with links to other documents, appearing above the button (e.g. in the footer)
+   NB: structure only; the colours are CSS variables set by each theme (.scss), with the
+       fallback after the comma used if a theme doesn't set them */
+.mydropbtn {
+  color: var(--dropdown-btn, #D5D5D5);
+  padding: 1px;
+  border: none;
+  cursor: pointer;
+  transform: rotate(180deg) !important;
+}
+
+.mydropdown {
+  position: relative;
+  display: inline-block;
+  transform: rotate(180deg) !important;
+  z-index: 10000;
+}
+
+.mydropdown-content {
+  display: none;
+  position: absolute;
+  min-width: var(--dropdown-min-width, 100px);
+  border: 0.5px solid #abb3d6;
+  border-radius: .3rem;
+  box-shadow: 8px 5px 5px rgba(0,0,0,0.6);
+  padding: 5px;
+  z-index: 10000;
+  transform: rotate(180deg) !important;
+  font-size: .75em;
+}
+
+.mydropdown-content a {
+  color: var(--dropdown-link, #002c53) !important;
+  padding: 3px 3px;
+  text-decoration: none;
+  display: block;
+  text-align: left;
+}
+
+.mydropdown-content a:hover {
+  background-color: var(--dropdown-hover-bg, #D5D5D5);
+  color: var(--dropdown-hover-link, #002c53) !important;
+}
+
+.mydropdown:hover .mydropdown-content {
+  display: block;
+  background-color: var(--dropdown-bg, #647d97);
+  left: -350%;
+}

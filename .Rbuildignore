@@ -1,6 +1,5 @@
 ^slides\.Rproj$
 ^\.Rproj\.user$
 ^inst/quarto/\.quarto$
-^inst/quarto/gb-slides_files$
-^inst/quarto/gb-slides\.html$
-^inst/quarto/gb-slides\.pdf$
+^inst/quarto/_deck$
+^inst/quarto/_freeze$

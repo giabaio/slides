@@ -3,9 +3,9 @@ slides-meta.lua
 
 Computes the "derived" metadata fields used by the title slide and the footer,
 so that they don't need to be written (as inline R code) in the YAML of each
-deck. The footer itself is still assembled in the YAML (e.g. 'assets/author.yml'
-or '_quarto.yml') from these pieces, using '{{< meta ... >}}'; thus, the order
-and content of the footer are changed there, not here.
+deck. The footer itself is still assembled in the YAML (in '_quarto.yml') from
+these pieces, using '{{< meta ... >}}'; thus, the order and content of the
+footer are changed there, not here.
 
 Fields created:
   - date-as-string          the date in long form (title slide), e.g. "11 December 2026"
@@ -13,6 +13,13 @@ Fields created:
   - shorttitle-string       "<shorttitle> | "      (empty if there's no shorttitle)
   - shortconference-string  "<shortconference> | " (empty if there's no shortconference)
   - slides-url              " | (i) Slides available at <url>" (only if slidesurl.show: true)
+  - <field>-link            the footer link (icon) for each contact field listed
+                            in 'footer_links' below, e.g. 'linkedin-link'
+                            (empty if that field isn't in the YAML)
+  - course-link             " | <home icon>" linked to 'course-url' (only if
+                            'course-url' is in the YAML, e.g. for a course)
+  - dropdown                left empty if not in the YAML (it is set by
+                            'assets/dropdown.yml' for a course)
 
 Each field is only created if it isn't already in the YAML; thus, any of them
 can still be set by hand in a specific deck.
@@ -53,6 +60,37 @@ local drop_leading_zero = true
 local url_label = "Slides available at"
 local url_icon = "circle-info"
 local url_icon_group = "solid"
+
+-- Footer links. For each contact field in the YAML (e.g. 'linkedin'), the
+-- filter creates '<field>-link' (e.g. 'linkedin-link'): the fontawesome icon
+-- 'icon' (written as in '{{< fa ... >}}', e.g. "brands linkedin"), linked
+-- to 'url' and with 'title' shown on hover. In 'url', '{name}' is replaced by
+-- the value of 'name' in that field (e.g. {handle} by linkedin.handle); for
+-- fields written as lists (e.g. github, url), the first item is used. If the
+-- field (or any of the values used in 'url') is missing, '<field>-link' is
+-- empty; thus, '{{< meta linkedin-link >}}' etc. can be put in the footer and
+-- only the links present in the YAML (e.g. of a lecturer) are shown
+local footer_links = {
+  {field = "linkedin",  url = "https://www.linkedin.com/in/{handle}/",
+   icon = "brands linkedin",              title = "Follow me on LinkedIn"},
+  {field = "mastodon",  url = "https://{server}/@{handle}",
+   icon = "brands mastodon",              title = "Follow me on Mastodon"},
+  {field = "x-twitter", url = "https://x.com/{handle}",
+   icon = "brands x-twitter",             title = "Follow me on X"},
+  {field = "github",    url = "https://github.com/{handle}",
+   icon = "brands github",                title = "Check out my repos"},
+  {field = "email",     url = "mailto:{address}",
+   icon = "envelope",                     title = "Email me"},
+  {field = "url",       url = "{link}",
+   icon = "brands firefox",               title = "Visit my website"},
+}
+-- Placed after each footer link (to space them out)
+local footer_link_spacer = "&nbsp;"
+
+-- Link back to the webpage of a course (only if 'course-url' is in the YAML):
+-- fontawesome icon (as for the footer links) and text shown on hover
+local course_icon = "home"
+local course_title = "Back to the course webpage"
 -- ===========================================================================
 
 
@@ -67,6 +105,15 @@ local months = {"January","February","March","April","May","June","July",
 -- TRUE if a field is missing from the YAML or is empty
 local function is_empty(x)
   return x == nil or stringify(x) == ""
+end
+
+-- The html for a fontawesome icon, written as in '{{< fa ... >}}' (e.g.
+-- "brands linkedin"): shortcodes are not resolved in the fields made here
+local function fa_icon(spec)
+  local group, name = spec:match("^(%S+)%s+(%S+)$")
+  if not group then group, name = "solid", spec end
+  return pandoc.RawInline("html", '<i class="fa-' .. group .. ' fa-' .. name ..
+    '" aria-label="' .. name .. '"></i>')
 end
 
 -- Converts a piece of markdown text (e.g. the separator) into the format that
@@ -177,6 +224,47 @@ function Meta(meta)
     else
       meta["slides-url"] = pandoc.MetaInlines{}
     end
+  end
+
+  -- 4. Footer links (one for each field in 'footer_links'; empty if missing)
+  for _, fl in ipairs(footer_links) do
+    local target = fl.field .. "-link"
+    if is_empty(meta[target]) then
+      local value = meta[fl.field]
+      -- Lists (e.g. github, url): use the first item
+      if type(value) == "table" and value[1] ~= nil then value = value[1] end
+      -- Fills in {handle} etc. from the field; 'ok' becomes false if any is missing
+      local ok = value ~= nil
+      local url = fl.url:gsub("{([%w%-]+)}", function(name)
+        local v = ok and value[name] or nil
+        if is_empty(v) then ok = false; return "" end
+        return stringify(v)
+      end)
+      if ok then
+        local inl = pandoc.Inlines{pandoc.Link({fa_icon(fl.icon)}, url, "", {title = fl.title})}
+        inl:insert(pandoc.Space())
+        inl:extend(md(footer_link_spacer))
+        meta[target] = pandoc.MetaInlines(inl)
+      else
+        meta[target] = pandoc.MetaInlines{}
+      end
+    end
+  end
+
+  -- 5. Course extras: link back to the course webpage and dropdown menu
+  if is_empty(meta["course-link"]) then
+    if is_empty(meta["course-url"]) then
+      meta["course-link"] = pandoc.MetaInlines{}
+    else
+      local inl = pandoc.Inlines(md(separator))
+      inl:insert(pandoc.Space())
+      inl:insert(pandoc.Link({fa_icon(course_icon)}, stringify(meta["course-url"]),
+        "", {title = course_title}))
+      meta["course-link"] = pandoc.MetaInlines(inl)
+    end
+  end
+  if meta.dropdown == nil then
+    meta.dropdown = pandoc.MetaInlines{}
   end
 
   return meta

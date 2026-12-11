@@ -12,6 +12,8 @@ contributes:
       css:
           - ./css/fonts.css
           - ./css/common.css
+          - ./css/gb.css
+          - ./css/dropdown.css
       template-partials:
           - title-slide.html
       include-in-header:

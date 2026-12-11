@@ -13,6 +13,11 @@ The package creates a set of templates for 'quarto' (revealjs and beamer) slides
 \author{
 \strong{Maintainer}: Gianluca Baio \email{g.baio@ucl.ac.uk} (\href{https://orcid.org/0000-0003-4314-2570}{ORCID})
 
+Authors:
+\itemize{
+  \item Gianluca Baio \email{g.baio@ucl.ac.uk} (\href{https://orcid.org/0000-0003-4314-2570}{ORCID})
+}
+
 Other contributors:
 \itemize{
   \item Cara Thompson [contributor]

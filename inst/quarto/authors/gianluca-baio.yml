@@ -1,0 +1,38 @@
+#' Author's details, loaded by each deck via 'metadata-files'. For a deck by another
+#' author (e.g. a guest lecture), copy this file (e.g. 'authors/another-author.yml'),
+#' change the values and load that file instead
+author:
+  - name: "Gianluca Baio"
+institute:
+   uni: "Department of Statistical Science &nbsp; | &nbsp; University College London"
+   abbr: "UCL"
+#' Contact details
+email:
+   address: "g.baio@ucl.ac.uk"
+   icon: "[{{< fa envelope >}}]{style='color: var(--icon-email, currentColor); height: 0.8em'}"
+url:
+  - link: "https://gianluca.statistica.it"
+    icon: "[{{< fa globe >}}]{style='color: var(--icon-web, currentColor); height: 0.8em'}"
+  - link: "https://egon.stats.ucl.ac.uk/research/statistics-health-economics"
+    icon: "[{{< fa globe >}}]{style='color: var(--icon-web, currentColor); height: 0.8em'}"
+#' GitHub
+github:
+  - handle: "giabaio"
+    icon: "[{{< fa brands github >}}]{style='color: var(--icon-github, currentColor); height: 0.8em'}"
+  - handle: "StatisticsHealthEconomics"
+    icon: "[{{< fa brands github >}}]{style='color: var(--icon-github, currentColor); height: 0.8em'}"
+#' Social media
+mastodon:
+   handle: "gianlubaio"
+   server: "mas.to"
+   icon: "[{{< fa brands mastodon >}}]{style='color: var(--icon-mastodon, currentColor); height: 0.8em'}"
+# x-twitter:
+#    handle: "gianlubaio"
+#    icon: "[{{< fa brands square-x-twitter >}}]{style='color: var(--icon-x-twitter, currentColor); height: 0.8em'}"
+linkedin:
+   handle: "gianluca-baio"
+   icon: "[{{< fa brands linkedin >}}]{style='color: var(--icon-linkedin, currentColor); height: 0.8em'}"
+orcid:
+   show: false
+   id: "0000-0003-4314-2570"
+   icon: "[{{< fa brands orcid >}}]{style='color: var(--icon-orcid, currentColor); height: 0.8em'}"
