@@ -28,6 +28,7 @@ These are the data that define the specific presentation such as:
    - `chunks` (a multi-item field with values to be passed onto the relevant css, in fact in `css/common.css`, to format `R` code and output in terms of font size and height of the block)
    - `math-numbers-font` (a logical switch to instruct `quarto` on whether numbers in maths mode (via LaTeX) should be formatted using the default maths font, which happen when the switch is `false`, or should inherit the main slides font, which happens when the switch is set to `true`).
    - `thank-you` (a multi-item field with values `show` and the name of the `file` containing the thank-you `gif` or `mp4`. If `show` is `true` then shows the thank-you slide at the end of the presentation, according to the value of `file`, whose options are `reese`, `phoebe`, `michelle`, `ted`, `ita` and `joey` --- can add as many as needed...). If a `gif` file is too large, can use instead `MP4` format -- and can use the file `gif2mp4` to convert.
+   - `img-bg` (a logical switch to instruct whether compiled images should have a transparent background -- specifically helpful for the `ucl` template)
    - `bibliography` (the full path to the file containing the `bib` file with the references to be used, if needed)
    
 2. (Semi-)Fixed attributes (these don't *need* to, but can be changed)
