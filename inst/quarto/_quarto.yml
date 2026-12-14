@@ -17,6 +17,7 @@ project:
     - css/
     - "!_extensions/"
     - "!_freeze/"
+    - "!*-tikzDictionary"
 
 #' Format. Here selects the style of the slides; other choices are 'gb-revealjs'
 #' and 'bmhe-revealjs' (a single deck can use a different one in its own yml)
