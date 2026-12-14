@@ -30,6 +30,7 @@ execute:
 
 #' Defaults for the attributes of the decks (can be overridden in each deck)
 date-format: "D MMMM YYYY"
+show-date: true
 postit:
    random-talks: true
    social-media: true

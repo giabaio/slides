@@ -41,6 +41,7 @@ These are the data that define the specific presentation such as:
    - `format` (the theme: `ucl-revealjs`, `gb-revealjs` or `bmhe-revealjs`)
    - `execute: freeze: auto` (only the decks that have changed are re-run when the whole project is rendered)
    - `date-format` (the `quarto` command to format the way in which the date should appear)
+   - `show-date` (a logical switch to instruct `quarto` on whether the date should be added to the title slide and the footer)
    - `postit` (a multi-item field with values `random-talks` and `social-media`; if either is set to `true`, then the post-it is included in the title page)
    - `slidesurl` (a multi-item field with values `show` and `url`, a link to the page at which the slides are hosted/available. If `show: false`, then nothing appears in the footer)
    - `decktape` (a potentially multi-item field with values to format the resulting pdf file when passed through `decktape`. Currently, only `footer-size` is set to `"0.6em"`, which is the default relative font size of the text in the footer under `decktape` and then pdf. This has no effect whatsoever on the html version of the slides).

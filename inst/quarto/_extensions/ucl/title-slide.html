@@ -28,7 +28,7 @@ $endif$
 
 <br>
 
-<p style="margin-top:3vw!important;" class="date-conference">$date-as-string$</p>
+$if(date-as-string)$<p style="margin-top:3vw!important;" class="date-conference">$date-as-string$</p>$endif$
 
 $if(conference.session)$
 <p style="margin:0px;" class="date-conference">$conference.session$</p>

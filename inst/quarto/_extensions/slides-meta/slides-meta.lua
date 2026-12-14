@@ -24,6 +24,11 @@ Fields created:
 Each field is only created if it isn't already in the YAML; thus, any of them
 can still be set by hand in a specific deck.
 
+The date is shown unless 'show-date: false' is set in the YAML: then both
+'date-as-string' and 'shortdate' are left empty (so the date is removed from the
+title slide and the footer) and the last of 'shorttitle-string' and
+'shortconference-string' has no separator after it (as there is no date after it).
+
 The date is taken from 'date' in the YAML: if empty, today's date is used;
 otherwise it can be given as e.g. 2026-10-21 or "21 October 2026".
 
@@ -169,23 +174,42 @@ end
 function Meta(meta)
 
   -- 1. Dates (long form for the title slide, short form for the footer).
-  --    If 'date-as-string' is set by hand, it is also used for 'shortdate'
-  local long, short = format_date(is_empty(meta.date) and "" or stringify(meta.date))
-  local by_hand = not is_empty(meta["date-as-string"])
-  if not by_hand then
-    meta["date-as-string"] = pandoc.MetaInlines(md(long))
-  end
-  if is_empty(meta.shortdate) then
-    meta.shortdate = by_hand and meta["date-as-string"] or pandoc.MetaInlines(md(short))
+  --    If 'date-as-string' is set by hand, it is also used for 'shortdate'.
+  --    With 'show-date: false', both are left empty
+  local sd = meta["show-date"]
+  local show_date = not (sd == false or (sd ~= nil and stringify(sd) == "false"))
+  if not show_date then
+    meta["date-as-string"] = pandoc.MetaInlines{}
+    meta.shortdate = pandoc.MetaInlines{}
+  else
+    local long, short = format_date(is_empty(meta.date) and "" or stringify(meta.date))
+    local by_hand = not is_empty(meta["date-as-string"])
+    if not by_hand then
+      meta["date-as-string"] = pandoc.MetaInlines(md(long))
+    end
+    if is_empty(meta.shortdate) then
+      meta.shortdate = by_hand and meta["date-as-string"] or pandoc.MetaInlines(md(short))
+    end
   end
 
   -- 2. Short title and short conference, each followed by the separator
-  --    (left empty if the corresponding field isn't in the YAML)
+  --    (left empty if the corresponding field isn't in the YAML). Without the
+  --    date, the last of the two has no separator (nothing follows it)
+  local last = nil
+  if not show_date then
+    if not is_empty(meta.shortconference) then
+      last = "shortconference"
+    elseif not is_empty(meta.shorttitle) then
+      last = "shorttitle"
+    end
+  end
   for _, key in ipairs({"shorttitle", "shortconference"}) do
     local target = key .. "-string"
     if is_empty(meta[target]) then
       if is_empty(meta[key]) then
         meta[target] = pandoc.MetaInlines{}
+      elseif key == last then
+        meta[target] = pandoc.MetaInlines(pandoc.Inlines(meta[key]))
       else
         local inl = pandoc.Inlines(meta[key])
         inl:insert(pandoc.Space())
