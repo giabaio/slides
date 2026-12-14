@@ -71,7 +71,7 @@ These are the data that define the specific presentation such as:
    - These are not written in the `yml`: they are computed automatically when the slides are rendered, by the `lua` filter `_extensions/slides-meta/slides-meta.lua`, which is run by all the themes (`ucl`, `gb` and `bmhe`). They are:
      - `date-as-string` (the date in long form, for the title slide, e.g. "11 December 2026")
      - `shortdate` (the date in short form, for the footer, e.g. "11 Dec 2026")
-     - `shorttitle-string` and `shortconference-string` (`shorttitle` and `shortconference` followed by a separator, or empty if not given)
+     - `shorttitle-string` and `shortconference-string` (`shorttitle` and `shortconference` followed by a separator, or empty if not given; with `show-date: false`, the last of the two has no separator, as nothing follows it)
      - `slides-url` (the link to the slides, only if `slidesurl: show: true`)
      - `linkedin-link`, `mastodon-link`, `x-twitter-link`, `github-link`, `email-link` and `url-link` (the icons linking to the contact details of the author in the footer; each is empty if the author's file doesn't have that field)
      - `course-link` and `dropdown` (empty unless set up for a course, see below)
@@ -103,6 +103,21 @@ The title page can be modified by changing the template in `_extension/XXX/title
 - template: "assets/template.html"
 ```
 where the file `assets/template.html` is added (from [here](https://github.com/quarto-dev/quarto-cli/blob/main/src/resources/formats/revealjs/pandoc/template.html)) and modified as required.
+
+### Slow computations
+Rendering a single deck always re-runs all of its `R` code: `freeze: auto` only avoids re-running the decks that have not changed when the whole project is rendered. For slow model fits (e.g. MCMC), the package provides the function `cache_fit`, which is not used unless requested in a deck. Adding to the setup chunk (after `library(slides)` and `source("assets/setup.R")`), e.g.
+```r
+jags=cache_fit("jags","R2jags")
+fit.models=cache_fit("fit.models","survHE")
+```
+replaces `jags()` (or `fit.models()`) in that deck with a version that saves the result of each call in the folder `fits/` and, in later renders, reads it back instead of running the model again. The code shown on the slides is unchanged. Other model-fitting functions can be added in the same way, by giving the name of the function and of its package (see `?cache_fit`).
+
+- Each call is saved in `fits/<deck>-<chunk label>-<n>.rds`, where `n` counts the calls within the chunk; thus, the calls must be in chunks with a label (otherwise the model is always run)
+- A saved result is reused only if the call is written exactly as when it was saved; thus, changing e.g. `n.iter` or `distr` runs the model again
+- Changes to the data (or to a model function defined elsewhere, e.g. the one passed as `model.file`) are not detected. In that case, the relevant files in `fits/` should be deleted (deleting the whole folder re-runs all the models on the next render)
+- The folder `fits/` is not copied to `_deck` and so it is never published
+
+Figures that are slow to produce (e.g. those made with `tikz`) can instead be saved once in `images/`, by adding to the chunk the option `fig.path: "images/<deck>/"`. After rendering, the chunk can be set to `eval: false` and the figure included as a normal image, e.g. `![](images/<deck>/<label>-1.png)`. The chunk is kept, so that setting `eval: true` again regenerates the figure. NB: any object created by the chunk and used later in the deck (including in inline code) must then be computed in a separate chunk.
 
 ## Printing the `html` slides
 

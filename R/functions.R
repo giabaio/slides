@@ -276,3 +276,69 @@ revealjs2pdf=function(filein,fileout,size="1600x900",pause="3000",fragment=TRUE,
   }
   invisible(fileout)
 }
+
+#' Reuse the results of slow model fits across renders
+#'
+#' Creates a version of a model-fitting function (e.g. `R2jags::jags` or
+#' `survHE::fit.models`) that saves the result of each call and, in later
+#' renders of the slides, reads it back instead of running the model again.
+#' To use it in a deck, assign the result to the name of the original function
+#' (e.g. `jags=cache_fit("jags","R2jags")`) in a chunk before the models are
+#' fitted: the code shown on the slides is unchanged.
+#'
+#' Each call is saved in `fits/<deck>-<chunk label>-<n>.rds`, where `n` counts
+#' the calls within the chunk. A saved result is reused only if the call is
+#' written exactly as when it was saved; thus, changing the code of the call
+#' (e.g. `n.iter` or `distr`) runs the model again. Changes to the *data* (or
+#' to a model function defined elsewhere, e.g. the one passed as `model.file`)
+#' are not detected: to force a re-run, delete the relevant files in `fits/`.
+#' Calls in a chunk without a label, or outside a document, are always run.
+#'
+#' @param fun_name The name of the function to cache, as a string (e.g. "jags")
+#' @param pkg The package of the function, as a string (e.g. "R2jags")
+#' @return A function with the same arguments as the original one
+#' @author Gianluca Baio
+#' @export
+#' @examples
+#' \dontrun{
+#' jags=cache_fit("jags","R2jags")
+#' fit.models=cache_fit("fit.models","survHE")
+#' }
+cache_fit=function(fun_name,pkg) {
+  counter=new.env()
+  counter$label=""
+  counter$n=0
+  function(...) {
+    label=knitr::opts_current$get("label")
+    # Runs the original function (e.g. R2jags::jags) on the call exactly as it was written,
+    # so it sees the same arguments and environment as if it was called directly
+    run=function() {
+      cl=sys.call(-1)
+      cl[[1]]=call("::",as.name(pkg),as.name(fun_name))
+      eval(cl,parent.frame(2))
+    }
+    # Outside a document or in a chunk without a label: always runs the model
+    if (is.null(label) || grepl("^unnamed-chunk",label)) {
+      return(run())
+    }
+    # Counts the calls within the same chunk
+    if (!identical(label,counter$label)) {
+      counter$label=label
+      counter$n=0
+    }
+    counter$n=counter$n+1
+    deck=sub("\\..*$","",basename(knitr::current_input()))
+    file=file.path("fits",paste0(deck,"-",label,"-",counter$n,".rds"))
+    call=paste(deparse(sys.call()),collapse="\n")
+    if (file.exists(file)) {
+      saved=readRDS(file)
+      if (identical(saved$call,call)) {
+        return(saved$value)
+      }
+    }
+    value=run()
+    dir.create("fits",showWarnings=FALSE)
+    saveRDS(list(call=call,value=value),file)
+    value
+  }
+}

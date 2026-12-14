@@ -95,7 +95,7 @@ knitr::opts_hooks$set(dev=function(options) {
   if (identical(options$dev,"tikz") && !knitr::is_latex_output()) {
     options$fig.process=function(x) {
       if (!grepl("[.]pdf$",x)) return(x)
-      fig_dir=knitr::opts_chunk$get("fig.path")
+      fig_dir=options$fig.path
       if (is.null(fig_dir)) fig_dir="figure/"
       fig_dir=sub("/+$","",fig_dir)
       # Use here::here() to get the absolute path for the figure directory (project root)
