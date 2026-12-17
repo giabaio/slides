@@ -294,6 +294,25 @@ revealjs2pdf=function(filein,fileout,size="1600x900",pause="3000",fragment=TRUE,
 #' are not detected: to force a re-run, delete the relevant files in `fits/`.
 #' Calls in a chunk without a label, or outside a document, are always run.
 #'
+#' `cache_fit` is an alternative to the knitr chunk option `cache: true`, and
+#' the two can be used in the same deck. The main differences are:
+#' \itemize{
+#'   \item `cache: true` saves the whole chunk (all its objects, its printed
+#'   output and its figures) and re-runs it when the code or the options of the
+#'   chunk change. `cache_fit` saves only the result of the model call, so the
+#'   rest of the chunk (e.g. printing a summary or drawing a plot) still runs
+#'   at each render, and the call is run again only when its own code changes
+#'   (changes elsewhere in the chunk do not trigger it).
+#'   \item `cache: true` keeps the folder `<deck>_cache/` (and the figures of
+#'   the cached chunks in `<deck>_files/`) next to the qmd file. `cache_fit`
+#'   only creates the folder `fits/`, which is never published.
+#'   \item Neither detects changes in the data used by the chunk, unless (for
+#'   `cache: true`) the chunk option `dependson` is set.
+#' }
+#' Thus, `cache_fit` is mostly useful for chunks that show their code and
+#' output on the slides, where only the model fit is slow; `cache: true` is
+#' simpler when the whole chunk is slow.
+#'
 #' @param fun_name The name of the function to cache, as a string (e.g. "jags")
 #' @param pkg The package of the function, as a string (e.g. "R2jags")
 #' @return A function with the same arguments as the original one

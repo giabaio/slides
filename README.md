@@ -105,19 +105,24 @@ The title page can be modified by changing the template in `_extension/XXX/title
 where the file `assets/template.html` is added (from [here](https://github.com/quarto-dev/quarto-cli/blob/main/src/resources/formats/revealjs/pandoc/template.html)) and modified as required.
 
 ### Slow computations
-Rendering a single deck always re-runs all of its `R` code: `freeze: auto` only avoids re-running the decks that have not changed when the whole project is rendered. For slow model fits (e.g. MCMC), the package provides the function `cache_fit`, which is not used unless requested in a deck. Adding to the setup chunk (after `library(slides)` and `source("assets/setup.R")`), e.g.
+Rendering a single deck always re-runs all of its `R` code: `freeze: auto` only avoids re-running the decks that have not changed when the whole project is rendered. There are two ways of avoiding the re-run of slow computations; they can be used in the same deck.
+
+1. The `knitr` chunk option `cache: true` saves the whole chunk (its objects, printed output and figures) and re-runs it only when the code or the options of the chunk change. It keeps the folder `<deck>_cache/` (and the figures of the cached chunks in `<deck>_files/`) next to the `qmd` file. This is the simplest option when the whole chunk is slow.
+
+2. The function `cache_fit` (provided by the package) saves only the result of a model-fitting call (e.g. MCMC), while the rest of the chunk still runs at each render. This is useful for chunks that show their code and output on the slides, where only the model fit is slow. It is not used unless requested in a deck: adding to the setup chunk (after `library(slides)` and `source("assets/setup.R")`), e.g.
 ```r
 jags=cache_fit("jags","R2jags")
 fit.models=cache_fit("fit.models","survHE")
 ```
 replaces `jags()` (or `fit.models()`) in that deck with a version that saves the result of each call in the folder `fits/` and, in later renders, reads it back instead of running the model again. The code shown on the slides is unchanged. Other model-fitting functions can be added in the same way, by giving the name of the function and of its package (see `?cache_fit`).
+   - Each call is saved in `fits/<deck>-<chunk label>-<n>.rds`, where `n` counts the calls within the chunk; thus, the calls must be in chunks with a label (otherwise the model is always run)
+   - A saved result is reused only if the call is written exactly as when it was saved; thus, changing e.g. `n.iter` or `distr` runs the model again (changes elsewhere in the chunk do not)
+   - The folder `fits/` is not copied to `_deck` and so it is never published
 
-- Each call is saved in `fits/<deck>-<chunk label>-<n>.rds`, where `n` counts the calls within the chunk; thus, the calls must be in chunks with a label (otherwise the model is always run)
-- A saved result is reused only if the call is written exactly as when it was saved; thus, changing e.g. `n.iter` or `distr` runs the model again
-- Changes to the data (or to a model function defined elsewhere, e.g. the one passed as `model.file`) are not detected. In that case, the relevant files in `fits/` should be deleted (deleting the whole folder re-runs all the models on the next render)
-- The folder `fits/` is not copied to `_deck` and so it is never published
+Neither option detects changes in the data. For `cache: true`, the chunk option `dependson` can link a chunk to the chunks that prepare its data; for `cache_fit`, the relevant files in `fits/` should be deleted (deleting the whole folder re-runs all the models on the next render).
 
-Figures that are slow to produce (e.g. those made with `tikz`) can instead be saved once in `images/`, by adding to the chunk the option `fig.path: "images/<deck>/"`. After rendering, the chunk can be set to `eval: false` and the figure included as a normal image, e.g. `![](images/<deck>/<label>-1.png)`. The chunk is kept, so that setting `eval: true` again regenerates the figure. NB: any object created by the chunk and used later in the deck (including in inline code) must then be computed in a separate chunk.
+#### Figures
+Figures are saved by default in `<deck>_files/figure-revealjs/`, as `<label>-1.png`, `<label>-2.png` etc. (where `<label>` is the label of the chunk). This folder belongs to `quarto`: it is replaced at each render (and moved to `_deck`), so it should never be linked directly from the slides. Figures that are slow to produce (e.g. those made with `tikz`) can instead be saved once in `images/`, by adding to the chunk the option `fig.path: "images/<deck>/"`. After rendering, the chunk can be set to `eval: false` and the figure included as a normal image, e.g. `![](images/<deck>/<label>-1.png)`. The chunk is kept, so that setting `eval: true` again regenerates the figure. NB: any object created by the chunk and used later in the deck (including in inline code) must then be computed in a separate chunk. Alternatively, when the computation is slow but the plot is not, the chunk can be split in two: a (cached) chunk for the computation and a separate chunk for the plot.
 
 ## Printing the `html` slides
 
