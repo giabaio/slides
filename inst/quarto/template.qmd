@@ -146,7 +146,7 @@ The font used to typeset numbers in maths mode can be controlled by the `yml` op
   - NB: the font is controlled by the definition of the macro `\mnum{}` in the `./assets/latex_macros.html` file
 
 
-## Pretty Code {auto-animate="true"}
+## Pretty Code {auto-animate="true"} {#pretty-code}
 
 (Slide 1)
 
@@ -165,7 +165,7 @@ function(input, output) {
 ```
 
 ::: {.callout-important}
-## Controlling the font-size and height of code chunks
+## Controlling the font-size and height of code chunks -- See also [here](#change-size-chunk)
 
 - Defaults (`1.40em`, `.75em` and `85vh`=85% of the window height) are set in `./css/common.css` and can be changed in the `yml` of the `.qmd` file
   ```yaml
@@ -183,6 +183,7 @@ function(input, output) {
   :::
   ```
 :::
+
 
 ::: footer
 Learn more: [Syntax Highlighting](https://quarto.org/docs/output-formats/html-code.html#highlighting)
@@ -346,7 +347,7 @@ Learn more: [Executable Code](https://quarto.org/docs/presentations/revealjs/#ex
 plot(rnorm(1000),rnorm(1000),xlab="x",ylab="y")
 ```
 
-## Temporarily changing the size of code output
+## Temporarily changing the size of code output {#change-size-chunk}
 
 ```{r}
 #| echo: true
@@ -360,7 +361,7 @@ This is achieved adding the options
 #| attr-source: 'style="font-size: 2.0em;"'
 #| attr-output: 'style="font-size: 1.25em;"'
 ```
-to that specific `R` chunk setup
+to that specific `R` chunk setup (see also [here](#pretty-code))
 
 # A section {.divider}
 
